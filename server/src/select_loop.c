@@ -47,7 +47,7 @@ static void read_client(server_t *srv, client_t *cli)
 
     (void)srv;
     if (ret <= 0) {
-        cli->to_disconnect = TRUE;
+        cli->to_disconnect = true;
         return;
     }
     if (cli->in_len < MAX_CMD_LEN) {
@@ -70,7 +70,7 @@ static void write_client(client_t *cli)
             cli->out_len - ret);
         cli->out_len -= ret;
     } else if (ret < 0) {
-        cli->to_disconnect = TRUE;
+        cli->to_disconnect = true;
     }
 }
 

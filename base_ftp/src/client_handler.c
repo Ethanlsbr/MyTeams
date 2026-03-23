@@ -37,7 +37,7 @@ static void process_lines(client_t *client)
     char line[1024];
     char *cmd;
 
-    while (TRUE) {
+    while (true) {
         newl = find_newline(client->buffer);
         if (!newl) {
             break;

@@ -12,7 +12,7 @@ static void do_stor(int data_conn, int f)
     char b[1024];
     int r;
 
-    while (TRUE) {
+    while (true) {
         r = read(data_conn, b, 1024);
         if (r <= 0) {
             break;

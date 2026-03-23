@@ -23,79 +23,79 @@ static void handle_auth(client_t *client, char *cmd, char *arg)
 static int is_auth(char *cmd)
 {
     if (strcasecmp(cmd, "USER") == 0) {
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "PASS") == 0) {
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "QUIT") == 0) {
-        return (TRUE);
+        return (true);
     }
-    return (FALSE);
+    return (false);
 }
 
 static int handle_nav_commands(client_t *client, char *cmd, char *arg)
 {
     if (strcasecmp(cmd, "PWD") == 0) {
         handle_pwd(client);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "CWD") == 0) {
         handle_cwd(client, arg);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "CDUP") == 0) {
         handle_cdup(client);
-        return (TRUE);
+        return (true);
     }
-    return (FALSE);
+    return (false);
 }
 
 static int handle_file_simple(client_t *client, char *cmd, char *arg)
 {
     if (strcasecmp(cmd, "HELP") == 0) {
         handle_help(client);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "NOOP") == 0) {
         handle_noop(client);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "DELE") == 0) {
         handle_dele(client, arg);
-        return (TRUE);
+        return (true);
     }
-    return (FALSE);
+    return (false);
 }
 
 static int handle_data_gestion(client_t *client, char *cmd, char *arg)
 {
     if (strcasecmp(cmd, "PASV") == 0) {
         handle_pasv(client);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "PORT") == 0) {
         handle_port(client, arg);
-        return (TRUE);
+        return (true);
     }
-    return (FALSE);
+    return (false);
 }
 
 static int handle_data_transfer(client_t *client, char *cmd, char *arg)
 {
     if (strcasecmp(cmd, "LIST") == 0) {
         handle_list(client, arg);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "RETR") == 0) {
         handle_retr(client, arg);
-        return (TRUE);
+        return (true);
     }
     if (strcasecmp(cmd, "STOR") == 0) {
         handle_stor(client, arg);
-        return (TRUE);
+        return (true);
     }
-    return (FALSE);
+    return (false);
 }
 
 static void handle_logged_commands(client_t *client, char *cmd, char *arg)

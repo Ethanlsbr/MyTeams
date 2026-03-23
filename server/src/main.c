@@ -7,7 +7,7 @@
 
 #include "server.h"
 
-volatile bool g_running = TRUE;
+volatile bool g_running = true;
 
 static void handle_sigint(int sig)
 {

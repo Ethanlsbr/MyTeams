@@ -85,7 +85,7 @@ static void server_loop(int server_fd, client_t *clients, char *path)
     struct pollfd fds[MAX_CLIENTS + 1];
     int nfds;
 
-    while (TRUE) {
+    while (true) {
         fill_poll_fds(fds, clients, &nfds, server_fd);
         if (poll(fds, nfds, -1) < 0)
             continue;
