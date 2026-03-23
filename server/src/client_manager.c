@@ -1,0 +1,55 @@
+/*
+** EPITECH PROJECT, 2025
+** my_teams
+** File description:
+** client_manager.c
+*/
+
+#include "server.h"
+
+void add_client(server_t *srv, int fd)
+{
+    client_t *new_cli = malloc(sizeof(client_t));
+
+    if (!new_cli)
+        return;
+    memset(new_cli, 0, sizeof(client_t));
+    new_cli->fd = fd;
+    new_cli->next = srv->clients;
+    srv->clients = new_cli;
+}
+
+void remove_client(server_t *srv, client_t *cli)
+{
+    client_t *curr = srv->clients;
+    client_t *prev = NULL;
+
+    while (curr) {
+        if (curr == cli) {
+            if (prev)
+                prev->next = curr->next;
+            else
+                srv->clients = curr->next;
+            free(curr);
+            return;
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+}
+
+void disconnect_clients(server_t *srv)
+{
+    client_t *curr = srv->clients;
+    client_t *next = NULL;
+
+    while (curr) {
+        next = curr->next;
+        if (curr->to_disconnect && curr->out_len == 0) {
+            if (curr->fd >= 0)
+                close(curr->fd);
+            remove_client(srv, curr);
+        }
+        curr = next;
+    }
+}

@@ -1,0 +1,47 @@
+/*
+** EPITECH PROJECT, 2025
+** my_teams
+** File description:
+** main.c
+*/
+
+#include "server.h"
+
+volatile bool g_running = TRUE;
+
+static void handle_sigint(int sig)
+{
+    (void)sig;
+    g_running = false;
+}
+
+static int print_usage(const char *bin)
+{
+    printf("USAGE: %s port\n", bin);
+    printf("\tport is the port number on which the"
+        " server socket listens.\n");
+    return 0;
+}
+
+int main(int ac, char **av)
+{
+    int port = 0;
+    server_t srv = {0};
+
+    if (ac != 2)
+        return 84;
+    if (av[1][0] == '-' && av[1][1] == 'h')
+        return print_usage(av[0]);
+    signal(SIGINT, handle_sigint);
+    port = atoi(av[1]);
+    if (port <= 0 || port > 65535)
+        return 84;
+    if (server_init(&srv, port) != 0)
+        return 84;
+    while (g_running) {
+        if (server_run(&srv) != 0)
+            break;
+    }
+    server_destroy(&srv);
+    return 0;
+}
