@@ -13,11 +13,11 @@ int main(int ac, char **av)
 
     if (ac != 3) {
         fprintf(stderr, "USAGE: %s port path\n", av[0]);
-        return (ERROR);
+        return (84);
     }
     if (chdir(av[2]) < 0) {
         perror("chdir");
-        return (ERROR);
+        return (84);
     }
     root_path = getcwd(NULL, 0);
     return (start_server(atoi(av[1]), root_path));

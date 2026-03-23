@@ -19,11 +19,7 @@
 #ifndef MYFTP_H_
     #define MYFTP_H_
 
-    #define ERROR 84
-    #define NOERROR 0
     #define MAX_CLIENTS 30
-    #define TRUE 1
-    #define FALSE 0
 
 typedef struct client_s {
     int fd;

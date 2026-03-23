@@ -103,11 +103,11 @@ int start_server(int port, char *path)
     server_fd = create_server_socket(port);
     if (server_fd < 0) {
         perror("server_socket");
-        return (ERROR);
+        return (84);
     }
     init_clients(clients);
     signal(SIGCHLD, SIG_IGN);
     printf("MyFTP server started on port %d, path %s\n", port, path);
     server_loop(server_fd, clients, path);
-    return (NOERROR);
+    return (NO84);
 }

@@ -21,7 +21,7 @@ static void do_retr(int data_conn, int f)
     }
     close(f);
     close(data_conn);
-    exit(NOERROR);
+    exit(NO84);
 }
 
 void handle_retr(client_t *client, char *arg)

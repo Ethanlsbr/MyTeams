@@ -24,10 +24,6 @@
 
     #define MAX_CMD_LEN 512
     #define UUID_STR_LEN 37
-    #define TRUE true
-    #define FALSE false
-    #define ERROR 84
-    #define NOERROR 0
 
 typedef struct client_s {
     int fd;
