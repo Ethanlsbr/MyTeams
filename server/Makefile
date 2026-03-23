@@ -11,10 +11,12 @@ BUILD_DIR   = build
 CC          = gcc
 RM          = rm -rf
 
-CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude
+CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../myteams
 
-SRCS        =     $(wildcard src/*.c) $(wildcard src/commands/*.c)
+SRCS        =     $(wildcard src/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
+
+LDFLAGS     = -L../myteams -lmyteams -luuid -Wl,-rpath,'$$ORIGIN/myteams'
 
 # COLORS
 CYBER_OK        = \033[38;5;199m☠\033[0m
@@ -38,7 +40,7 @@ endef
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	@$(CC) $(OBJS) -o $@ $(CFLAGS)
+	@$(CC) $(OBJS) -o $@ $(CFLAGS) $(LDFLAGS)
 	$(call PRINT_COMPILE)
 
 $(BUILD_DIR)/%.o: %.c

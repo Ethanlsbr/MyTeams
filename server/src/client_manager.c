@@ -45,7 +45,7 @@ void disconnect_clients(server_t *srv)
 
     while (curr) {
         next = curr->next;
-        if (curr->to_disconnect && curr->out_len == 0) {
+        if ((curr->to_disconnect) && (curr->out_len == 0)) {
             if (curr->fd >= 0)
                 close(curr->fd);
             remove_client(srv, curr);

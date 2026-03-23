@@ -17,6 +17,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include "teams_db.h"
 
 #ifndef SERVER_H_
     #define SERVER_H_
@@ -47,7 +48,7 @@ typedef struct server_s {
     int fd;
     int port;
     client_t *clients;
-    void *db;
+    db_t *db;
     fd_set read_fds;
     fd_set write_fds;
     int max_fd;

@@ -54,7 +54,7 @@ static void read_client(server_t *srv, client_t *cli)
         cli->in_buf[cli->in_len] = c;
         cli->in_len++;
     }
-    if (c == '\n' || cli->in_len == MAX_CMD_LEN) {
+    if ((c == '\n') || (cli->in_len == MAX_CMD_LEN)) {
         printf("Received: %s", cli->in_buf);
         memset(cli->in_buf, 0, sizeof(cli->in_buf));
         cli->in_len = 0;
@@ -79,11 +79,11 @@ static void handle_clients(server_t *srv)
     client_t *curr = srv->clients;
 
     while (curr) {
-        if (!curr->to_disconnect
-            && FD_ISSET(curr->fd, &srv->read_fds))
+        if ((!curr->to_disconnect)
+            && (FD_ISSET(curr->fd, &srv->read_fds)))
             read_client(srv, curr);
-        if (!curr->to_disconnect && curr->out_len > 0
-            && FD_ISSET(curr->fd, &srv->write_fds))
+        if ((!curr->to_disconnect) && (curr->out_len > 0)
+            && (FD_ISSET(curr->fd, &srv->write_fds)))
             write_client(curr);
         curr = curr->next;
     }
@@ -96,10 +96,10 @@ int execute_select(server_t *srv)
     if (select(srv->max_fd + 1, &srv->read_fds,
         &srv->write_fds, NULL, NULL) < 0) {
         if (errno == EINTR)
-            return 0;
-        return -1;
+            return (0);
+        return (-1);
     }
     handle_new_connection(srv);
     handle_clients(srv);
-    return 0;
+    return (NOERROR);
 }
