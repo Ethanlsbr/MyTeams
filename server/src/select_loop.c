@@ -96,10 +96,10 @@ int execute_select(server_t *srv)
     if (select(srv->max_fd + 1, &srv->read_fds,
         &srv->write_fds, NULL, NULL) < 0) {
         if (errno == EINTR)
-            return (0);
-        return (-1);
+            return 0;
+        return -1;
     }
     handle_new_connection(srv);
     handle_clients(srv);
-    return (NOERROR);
+    return 0;
 }

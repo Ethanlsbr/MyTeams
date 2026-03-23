@@ -16,19 +16,19 @@ int server_init(server_t *srv, int port)
     srv->clients = NULL;
     srv->db = calloc(1, sizeof(db_t));
     if (!srv->db)
-        return (-1);
+        return -1;
     srv->fd = socket(AF_INET, SOCK_STREAM, 0);
     if (srv->fd < 0)
-        return (-1);
+        return -1;
     setsockopt(srv->fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY;
     addr.sin_port = htons(port);
     if (bind(srv->fd, (struct sockaddr *)&addr, sizeof(addr)) < 0)
-        return (-1);
+        return -1;
     if (listen(srv->fd, 128) < 0)
-        return (-1);
-    return (NOERROR);
+        return -1;
+    return 0;
 }
 
 void server_destroy(server_t *srv)
