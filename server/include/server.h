@@ -18,6 +18,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "teams_db.h"
+#include "parser.h"
 
 #ifndef SERVER_H_
     #define SERVER_H_

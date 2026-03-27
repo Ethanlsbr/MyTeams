@@ -25,11 +25,13 @@ void remove_client(server_t *srv, client_t *cli)
     client_t *prev = NULL;
 
     while (curr) {
+        if ((curr == cli) && (prev)) {
+            prev->next = curr->next;
+            free(curr);
+            return;
+        }
         if (curr == cli) {
-            if (prev)
-                prev->next = curr->next;
-            else
-                srv->clients = curr->next;
+            srv->clients = curr->next;
             free(curr);
             return;
         }
@@ -45,9 +47,11 @@ void disconnect_clients(server_t *srv)
 
     while (curr) {
         next = curr->next;
+        if ((curr->discard) && (curr->output_len == 0)
+            && (curr->socket_fd >= 0)) {
+            close(curr->socket_fd);
+        }
         if ((curr->discard) && (curr->output_len == 0)) {
-            if (curr->socket_fd >= 0)
-                close(curr->socket_fd);
             remove_client(srv, curr);
         }
         curr = next;

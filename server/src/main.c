@@ -7,12 +7,17 @@
 
 #include "server.h"
 
-volatile bool g_running = true;
+static bool *get_running_ptr(void)
+{
+    static bool running = true;
+
+    return &running;
+}
 
 static void handle_sigint(int sig)
 {
     (void)sig;
-    g_running = false;
+    *get_running_ptr() = false;
 }
 
 static int print_usage(const char *bin)
@@ -23,25 +28,32 @@ static int print_usage(const char *bin)
     return 0;
 }
 
-int main(int ac, char **av)
+static int start_srv(int port)
 {
-    int port = 0;
     server_t srv = {0};
+    bool *running = get_running_ptr();
 
-    if (ac != 2)
-        return 84;
-    if ((av[1][0] == '-') && (av[1][1] == 'h'))
-        return (print_usage(av[0]));
-    signal(SIGINT, handle_sigint);
-    port = atoi(av[1]);
-    if ((port <= 0) || (port > 65535))
-        return 84;
     if (server_init(&srv, port) != 0)
         return 84;
-    while (g_running) {
+    while (*running) {
         if (server_run(&srv) != 0)
             break;
     }
     server_destroy(&srv);
     return 0;
+}
+
+int main(int ac, char **av)
+{
+    int port = 0;
+
+    if (ac != 2)
+        return 84;
+    if ((av[1][0] == '-') && (av[1][1] == 'h'))
+        return print_usage(av[0]);
+    signal(SIGINT, handle_sigint);
+    port = atoi(av[1]);
+    if ((port <= 0) || (port > 65535))
+        return 84;
+    return start_srv(port);
 }
