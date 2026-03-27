@@ -6,6 +6,7 @@
 */
 
 #include "server.h"
+#include "router.h"
 
 static void set_fds(server_t *srv)
 {
@@ -40,13 +41,10 @@ static void handle_new_connection(server_t *srv)
     }
 }
 
-static void execute_parsed_command(client_t *cli, command_t *cmd)
+static void execute_parsed_command(server_t *srv,
+    client_t *cli, command_t *cmd)
 {
-    (void)cli;
-    printf("Cmd: [%s], Args: %d\n", cmd->name, cmd->arg_count);
-    for (int i = 0; i < cmd->arg_count; i++) {
-        printf("  Arg[%d]: [%s]\n", i, cmd->args[i]);
-    }
+    route_command(srv, cli, cmd);
 }
 
 static void process_buffer(server_t *srv, client_t *cli)
@@ -55,7 +53,7 @@ static void process_buffer(server_t *srv, client_t *cli)
 
     (void)srv;
     if (parse_command(cli->input_buffer, &cmd) == 0) {
-        execute_parsed_command(cli, &cmd);
+        execute_parsed_command(srv, cli, &cmd);
         free_command(&cmd);
     } else {
         printf("Parsing error: [%s]\n", cli->input_buffer);

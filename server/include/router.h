@@ -1,0 +1,24 @@
+/*
+** EPITECH PROJECT, 2025
+** my_teams
+** File description:
+** router.h
+*/
+
+#include "server.h"
+
+#ifndef ROUTER_H_
+    #define ROUTER_H_
+
+typedef void (*handler_t)(server_t *srv, client_t *cli, command_t *cmd);
+
+typedef struct handler_map_s {
+    char *name;
+    handler_t func;
+} handler_map_t;
+
+void route_command(server_t *srv, client_t *cli, command_t *cmd);
+
+void handle_help(server_t *srv, client_t *cli, command_t *cmd);
+
+#endif /* !ROUTER_H_ */
