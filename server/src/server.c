@@ -14,8 +14,8 @@ int server_init(server_t *srv, int port)
 
     srv->port = port;
     srv->clients = NULL;
-    srv->db = calloc(1, sizeof(db_t));
-    if (!srv->db)
+    srv->data = calloc(1, sizeof(db_t));
+    if (!srv->data)
         return -1;
     srv->fd = socket(AF_INET, SOCK_STREAM, 0);
     if (srv->fd < 0)
@@ -36,12 +36,14 @@ void server_destroy(server_t *srv)
     client_t *tmp = srv->clients;
     client_t *next = NULL;
 
+    if (srv->data)
+        free(srv->data);
     if (srv->fd >= 0)
         close(srv->fd);
     while (tmp) {
         next = tmp->next;
-        if (tmp->fd >= 0)
-            close(tmp->fd);
+        if (tmp->socket_fd >= 0)
+            close(tmp->socket_fd);
         free(tmp);
         tmp = next;
     }

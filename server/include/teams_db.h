@@ -16,64 +16,64 @@
     #define UUID_STR_LEN 37
 
 typedef struct user_s {
-    char uuid[UUID_STR_LEN];
-    char user_name[MAX_NAME_LENGTH];
-    int is_logged_in;
+    char username[MAX_NAME_LENGTH];
+    char id[UUID_STR_LEN];
+    int online;
     struct user_s *next;
 } user_t;
 
 typedef struct sub_s {
-    char user_uuid[UUID_STR_LEN];
     struct sub_s *next;
+    char user_id[UUID_STR_LEN];
 } sub_t;
 
 typedef struct comment_s {
-    char uuid[UUID_STR_LEN];
-    char author_uuid[UUID_STR_LEN];
-    time_t timestamp;
-    char body[MAX_BODY_LENGTH];
+    char id[UUID_STR_LEN];
+    char author_id[UUID_STR_LEN];
+    time_t time;
+    char content[MAX_BODY_LENGTH];
     struct comment_s *next;
 } comment_t;
 
 typedef struct thread_s {
-    char uuid[UUID_STR_LEN];
-    char author_uuid[UUID_STR_LEN];
-    time_t timestamp;
     char title[MAX_NAME_LENGTH];
+    char id[UUID_STR_LEN];
+    char author_id[UUID_STR_LEN];
+    time_t time;
     char body[MAX_BODY_LENGTH];
     struct comment_s *comments;
     struct thread_s *next;
 } thread_t;
 
 typedef struct channel_s {
-    char uuid[UUID_STR_LEN];
+    char id[UUID_STR_LEN];
     char name[MAX_NAME_LENGTH];
-    char description[MAX_DESCRIPTION_LENGTH];
     struct thread_s *threads;
+    char desc[MAX_DESCRIPTION_LENGTH];
     struct channel_s *next;
 } channel_t;
 
 typedef struct team_s {
-    char uuid[UUID_STR_LEN];
     char name[MAX_NAME_LENGTH];
-    char description[MAX_DESCRIPTION_LENGTH];
-    struct sub_s *subscribers;
+    char id[UUID_STR_LEN];
+    char desc[MAX_DESCRIPTION_LENGTH];
+    struct sub_s *subs;
     struct channel_s *channels;
     struct team_s *next;
 } team_t;
 
 typedef struct message_s {
-    char sender_uuid[UUID_STR_LEN];
-    char receiver_uuid[UUID_STR_LEN];
-    time_t timestamp;
-    char body[MAX_BODY_LENGTH];
+    char from_id[UUID_STR_LEN];
+    char to_id[UUID_STR_LEN];
+    time_t time;
+    char message[MAX_BODY_LENGTH];
     struct message_s *next;
 } message_t;
 
 typedef struct db_s {
     user_t *users;
     team_t *teams;
-    message_t *private_messages;
+    message_t *dms;
 } db_t;
 
 #endif /* !TEAMS_DB_H_ */

@@ -26,17 +26,17 @@
     #define UUID_STR_LEN 37
 
 typedef struct client_s {
-    int fd;
-    char in_buf[MAX_CMD_LEN + 1];
-    int in_len;
-    char out_buf[MAX_CMD_LEN + 1];
-    int out_len;
-    bool to_disconnect;
-    bool is_logged_in;
-    char user_uuid[UUID_STR_LEN];
-    char context_team[UUID_STR_LEN];
-    char context_channel[UUID_STR_LEN];
-    char context_thread[UUID_STR_LEN];
+    int socket_fd;
+    char input_buffer[MAX_CMD_LEN + 1];
+    int input_len;
+    char output_buffer[MAX_CMD_LEN + 1];
+    int output_len;
+    bool logged;
+    bool discard;
+    char user_id[UUID_STR_LEN];
+    char team_ctx[UUID_STR_LEN];
+    char chan_ctx[UUID_STR_LEN];
+    char thread_ctx[UUID_STR_LEN];
     struct client_s *next;
 } client_t;
 
@@ -44,7 +44,7 @@ typedef struct server_s {
     int fd;
     int port;
     client_t *clients;
-    db_t *db;
+    db_t *data;
     fd_set read_fds;
     fd_set write_fds;
     int max_fd;

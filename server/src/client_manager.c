@@ -14,7 +14,7 @@ void add_client(server_t *srv, int fd)
     if (!new_cli)
         return;
     memset(new_cli, 0, sizeof(client_t));
-    new_cli->fd = fd;
+    new_cli->socket_fd = fd;
     new_cli->next = srv->clients;
     srv->clients = new_cli;
 }
@@ -45,9 +45,9 @@ void disconnect_clients(server_t *srv)
 
     while (curr) {
         next = curr->next;
-        if ((curr->to_disconnect) && (curr->out_len == 0)) {
-            if (curr->fd >= 0)
-                close(curr->fd);
+        if ((curr->discard) && (curr->output_len == 0)) {
+            if (curr->socket_fd >= 0)
+                close(curr->socket_fd);
             remove_client(srv, curr);
         }
         curr = next;
