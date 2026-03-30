@@ -13,11 +13,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <uuid/uuid.h>
 #include "teams_db.h"
+#include "user.h"
+#include "../../myteams/logging_server.h"
 #include "parser.h"
 
 #ifndef SERVER_H_

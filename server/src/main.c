@@ -47,6 +47,9 @@ int main(int ac, char **av)
 {
     int port = 0;
 
+    if (strcasecmp("tesst", "test") == 0) {
+        printf("here\n");
+    }
     if (ac != 2)
         return 84;
     if ((av[1][0] == '-') && (av[1][1] == 'h'))
