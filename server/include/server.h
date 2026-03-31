@@ -19,10 +19,11 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <uuid/uuid.h>
+#include "../../myteams/logging_server.h"
 #include "teams_db.h"
 #include "user.h"
-#include "../../myteams/logging_server.h"
 #include "parser.h"
+#include "teams.h"
 
 #ifndef SERVER_H_
     #define SERVER_H_

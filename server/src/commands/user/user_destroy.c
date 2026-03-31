@@ -12,7 +12,7 @@ bool destroy_user(user_t *users, const char *name)
     user_t *users_cpy;
     user_t *prev;
 
-    if (!users)
+    if ((!users) || (!name))
         return false;
     users_cpy = users;
     prev = users_cpy;

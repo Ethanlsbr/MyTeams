@@ -1,0 +1,62 @@
+/*
+** EPITECH PROJECT, 2025
+** G-NWP-400-LYN-4-1-myteams-2
+** File description:
+** teams_create.c
+*/
+
+#include "server.h"
+
+bool check_teams(team_t *teams, const char *name)
+{
+    user_t *teams_cpy = teams;
+
+    while (teams_cpy != NULL) {
+        if (strcasecmp(teams_cpy->username, name) == 0) {
+            return true;
+        }
+        teams_cpy = teams_cpy->next;
+    }
+    return false;
+}
+
+team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
+{
+    team_t *new_team;
+    uuid_t uuid;
+
+    if ((!name) || (!desc) || (!user_id))
+        return NULL;
+    new_team = malloc(sizeof(team_t));
+    strcpy(new_team->name, name);
+    strcpy(new_team->desc, desc);
+    uuid_generate(uuid);
+    uuid_unparse(uuid, new_team->id);
+    new_team->channels = NULL;
+    new_team->subs = NULL;
+    new_team->next = NULL;
+    return new_team;
+}
+
+bool teams_create(team_t *teams, const char *name,
+        const char *desc, const char *user_id)
+{
+    team_t *teams_cpy;
+
+    if ((!name) || (!user_id))
+        return false;
+    if (check_teams)
+        return false;
+    if (!teams) {
+        teams = add_teams_node(name, desc, user_id);
+        return true;
+    }
+    while (teams_cpy != NULL) {
+        if (teams_cpy->next == NULL) {
+            teams_cpy->next = add_teams_node(name, desc, user_id);
+            return true;
+        }
+        teams_cpy = teams_cpy->next;
+    }
+    return false;
+}
