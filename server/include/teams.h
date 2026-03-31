@@ -8,10 +8,10 @@
 #ifndef INCLUDED_TEAMS_H
     #define INCLUDED_TEAMS_H
 
-#include "server.h"
+    #include "server.h"
 
 bool teams_create(team_t *teams, const char *name,
-        const char *desc, const char *user_id);
+    const char *desc, const char *user_id);
 void destroy_all_teams(team_t *teams);
 bool destroy_team(team_t *teams, const char *name);
 
