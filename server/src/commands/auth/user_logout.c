@@ -7,19 +7,20 @@
 
 #include "server.h"
 
-void user_logout(user_t *users, char *name)
+bool user_logout(user_t *users, char *name)
 {
     user_t *users_cpy;
 
     if ((!users) || (!name) || (name[0] == '\0'))
-        return;
+        return false;
     users_cpy = users;
     while (users_cpy != NULL) {
         if (strcasecmp(users_cpy->username, name) == 0) {
             users_cpy->online = false;
             server_event_user_logged_out(users_cpy->id);
-            return;
+            return true;
         }
         users_cpy = users_cpy->next;
     }
+    return false;
 }

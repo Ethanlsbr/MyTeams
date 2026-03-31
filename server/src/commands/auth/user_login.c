@@ -29,11 +29,6 @@ user_t *add_user_node(const char *name)
 
     if (!user)
         return NULL;
-    user->username = malloc(strlen(name) + 1);
-    if (!user->username) {
-        free(user);
-        return NULL;
-    }
     strcpy(user->username, name);
     uuid_generate(uuid);
     uuid_unparse(uuid, user->id);
@@ -43,30 +38,32 @@ user_t *add_user_node(const char *name)
     return user;
 }
 
-void create_user(user_t **users, const char *name)
+bool create_user(user_t **users, const char *name)
 {
     user_t *users_cpy = *users;
 
     if (strlen(name) > MAX_NAME_LENGTH)
-        return;
+        return false;
     if (users_cpy == NULL) {
         *users = add_user_node(name);
-        return;
+        return true;
     }
     while (users_cpy != NULL) {
         if (users_cpy->next == NULL) {
             users_cpy->next = add_user_node(name);
-            return;
+            return true;
         }
         users_cpy = users_cpy -> next;
     }
+    return false;
 }
 
-void user_login(user_t **users, const char *name)
+bool user_login(user_t **users, const char *name)
 {
     if ((!users) || (!name) || (name[0] == '\0'))
-        return;
+        return false;
     if (!find_user(*users, name)) {
-        create_user(users, name);
+        return create_user(users, name);
     }
+    return false;
 }

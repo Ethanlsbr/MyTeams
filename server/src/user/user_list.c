@@ -7,15 +7,16 @@
 
 #include "server.h"
 
-void list_all_user(user_t *users, int sockfd)
+bool list_all_user(user_t *users, int sockfd)
 {
     user_t *users_cpy;
 
     if (!users)
-        return;
+        return false;
     users_cpy = users;
     while (users_cpy != NULL) {
         dprintf(sockfd, "%s\n", users_cpy->username);
         users_cpy = users_cpy->next;
     }
+    return true;
 }

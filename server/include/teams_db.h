@@ -16,7 +16,7 @@
     #define UUID_STR_LEN 37
 
 typedef struct user_s {
-    char *username;
+    char username[MAX_NAME_LENGTH];
     char id[UUID_STR_LEN];
     bool online;
     struct user_s *next;
