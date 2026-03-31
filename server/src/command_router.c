@@ -10,6 +10,9 @@
 
 static const handler_map_t HANDLERS[] = {
     {CMD_HELP, &handle_help},
+    {CMD_LOGIN, &handle_login},
+    {CMD_LOGOUT, &handle_logout},
+    {CMD_USERS, &handle_users},
     {NULL, NULL}
 };
 

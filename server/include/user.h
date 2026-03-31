@@ -8,7 +8,7 @@
 #ifndef INCLUDED_USER_H
     #define INCLUDED_USER_H
 
-#include "server.h"
+    #include "server.h"
 
 bool user_login(user_t **users, const char *name);
 bool user_logout(user_t *users, char *name);

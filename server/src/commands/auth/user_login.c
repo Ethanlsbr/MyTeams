@@ -53,7 +53,7 @@ bool create_user(user_t **users, const char *name)
             users_cpy->next = add_user_node(name);
             return true;
         }
-        users_cpy = users_cpy -> next;
+        users_cpy = users_cpy->next;
     }
     return false;
 }

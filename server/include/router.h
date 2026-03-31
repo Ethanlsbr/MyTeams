@@ -20,5 +20,8 @@ typedef struct handler_map_s {
 void route_command(server_t *srv, client_t *cli, command_t *cmd);
 
 void handle_help(server_t *srv, client_t *cli, command_t *cmd);
+void handle_login(server_t *srv, client_t *cli, command_t *cmd);
+void handle_logout(server_t *srv, client_t *cli, command_t *cmd);
+void handle_users(server_t *srv, client_t *cli, command_t *cmd);
 
 #endif /* !ROUTER_H_ */
