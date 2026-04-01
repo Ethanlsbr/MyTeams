@@ -32,4 +32,5 @@ bool get_user_subs(team_t *teams, const char *user_id, int sockfd)
         }
         teams_cpy = teams_cpy->next;
     }
+    return true;
 }
