@@ -1,0 +1,29 @@
+/*
+** EPITECH PROJECT, 2025
+** G-NWP-400-LYN-4-1-myteams-2
+** File description:
+** unsubscription.c
+*/
+
+#include "server.h"
+
+bool unsubscribe_user(team_t *teams, const char *user_id)
+{
+    sub_t *subs_cpy;
+    sub_t *prev;
+
+    if ((!teams) || (!user_id))
+        return false;
+    subs_cpy = teams->subs;
+    prev = teams->subs;
+    while (subs_cpy != NULL) {
+        if (strcasecmp(subs_cpy->user_id, user_id) == 0) {
+            prev->next = subs_cpy->next;
+            free(subs_cpy);
+            return true;
+        }
+        prev = subs_cpy;
+        subs_cpy = subs_cpy->next;
+    }
+    return false;
+}

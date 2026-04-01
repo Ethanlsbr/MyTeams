@@ -16,7 +16,8 @@ CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../myteams
 SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/*.c) \
               $(wildcard src/commands/auth/*.c) \
-              $(wildcard src/commands/user/*.c)
+              $(wildcard src/commands/user/*.c)	\
+              $(wildcard src/commands/subscription/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
 LDFLAGS     = -L../myteams -lmyteams -luuid -Wl,-rpath,'$$ORIGIN/myteams'

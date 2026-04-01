@@ -33,7 +33,7 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
     uuid_generate(uuid);
     uuid_unparse(uuid, new_team->id);
     new_team->channels = NULL;
-    new_team->subs = NULL;
+    add_subscription(new_team, user_id);
     new_team->next = NULL;
     return new_team;
 }
