@@ -17,6 +17,5 @@ void handle_help(server_t *srv, client_t *cli, command_t *cmd)
 
     (void)srv;
     (void)cmd;
-    cli->output_len = snprintf(cli->output_buffer, MAX_CMD_LEN,
-        "%s Help content:\n%s", CODE_HELP, help);
+    dprintf(cli->socket_fd, "%s Help content:\n%s", CODE_HELP, help);
 }

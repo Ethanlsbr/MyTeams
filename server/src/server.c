@@ -6,6 +6,7 @@
 */
 
 #include "server.h"
+#include "persistence.h"
 
 static int setup_socket(int port)
 {
@@ -37,6 +38,7 @@ int server_init(server_t *srv, int port)
     if (!srv->data) {
         return -1;
     }
+    load_db(DB_PATH, srv->data);
     srv->fd = setup_socket(port);
     if (srv->fd < 0) {
         return -1;
@@ -50,6 +52,7 @@ void server_destroy(server_t *srv)
     client_t *next = NULL;
 
     if (srv->data) {
+        save_db(DB_PATH, srv->data);
         free(srv->data);
     }
     if (srv->fd >= 0) {
