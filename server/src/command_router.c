@@ -7,12 +7,19 @@
 
 #include "router.h"
 #include "protocol.h"
+#include "protocol_codes.h"
 
 static const handler_map_t HANDLERS[] = {
     {CMD_HELP, &handle_help},
     {CMD_LOGIN, &handle_login},
     {CMD_LOGOUT, &handle_logout},
     {CMD_USERS, &handle_users},
+    // {CMD_CREATE, &handle_teams_create},
+    // {CMD_LIST, &handle_teams_list},
+    // {CMD_USE, &handle_use},
+    // {CMD_SUBSCRIBE, &handle_subscribe},
+    // {CMD_UNSUBSCRIBE, &handle_unsubscribe},
+    // {CMD_SUBSCRIBED, &handle_subscribed},
     {NULL, NULL}
 };
 
@@ -20,8 +27,7 @@ static void unknown_cmd(client_t *cli)
 {
     char *err = "Unknown command\n";
 
-    snprintf(cli->output_buffer, MAX_CMD_LEN, "%s", err);
-    cli->output_len = strlen(cli->output_buffer);
+    dprintf(cli->socket_fd, "%s %s", CODE_FORBIDDEN, err);
 }
 
 void route_command(server_t *srv, client_t *cli, command_t *cmd)

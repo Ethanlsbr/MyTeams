@@ -11,7 +11,10 @@
     #define CODE_SUCCESS      "001"
     #define CODE_AUTH_OK      "007"
     #define CODE_HELP         "067"
-    #define CODE_HELP_H2G2    "042"
+    #define CODE_INFO         "042"
+    #define CODE_USE          "394"
+    #define CODE_CREATED      "777"
+    #define CODE_SUBSCRIBE    "300"
     #define CODE_LOGOUT       "221"
     #define CODE_PRIVATE_MSG  "069"
 

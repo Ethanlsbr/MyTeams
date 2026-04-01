@@ -24,4 +24,11 @@ void handle_login(server_t *srv, client_t *cli, command_t *cmd);
 void handle_logout(server_t *srv, client_t *cli, command_t *cmd);
 void handle_users(server_t *srv, client_t *cli, command_t *cmd);
 
+// void handle_teams_create(server_t *srv, client_t *cli, command_t *cmd);
+// void handle_teams_destroy(server_t *srv, client_t *cli, command_t *cmd);
+
+// void handle_subscribe(server_t *srv, client_t *cli, command_t *cmd);
+// void handle_unsubscribe(server_t *srv, client_t *cli, command_t *cmd);
+// void handle_subscribed(server_t *srv, client_t *cli, command_t *cmd);
+
 #endif /* !ROUTER_H_ */

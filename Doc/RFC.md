@@ -19,14 +19,17 @@ Every reply contains a 3-digit status code, followed by a human-readable message
 | Code | Meaning | Reference |
 | :--- | :--- | :--- |
 | **`001`** | **Command Success** | *Neo* (The One - The Matrix) |
-| **`007`** | **Login Authorized** | *James Bond* (Agent 007 - MI6) |
-| **`067`** | **Usage / Help** | *67 67 67* (six seeeveennn) |
-| **`042`** | **Special Info** | *Hitchhiker's Guide* (Answer to Life) |
-| **`069`** | **Private Message Status**| *intimacy* (be mature) |
-| **`221`** | **Logout Successful** | *221b Baker St* (Sherlock’s Goodbye) |
+| **`007`** | **Login Authorized** | *James Bond* (007 - MI6) |
+| **`042`** | **Information / Info** | *H2G2* (Answer to Life) |
+| **`067`** | **Usage / Help** | *67 67 67* (six seeeveen)|
+| **`069`** | **Private Message Status**| *intimacy* |
+| **`221`** | **Logout Successful** | *221b Baker St* (Sherlock) |
+| **`300`** | **Subscription Success** | *300* (THIS IS SPARTA!) |
+| **`394`** | **Context Switched** | *Harry Potter 3* (Turn to page 394) |
+| **`777`** | **Resource Created** | *Jackpot* (Slot Machine) |
 | **`404`** | **Resource Not Found** | *The Classic* (HTTP 404) |
-| **`666`** | **Unauthorized / Forbidden** | *Hell* (Access Denied / Not Logged In) |
-| **`911`** | **Bad Parameters** | *Emergency Service* (Bad Request syntax) |
+| **`666`** | **Unauthorized / Forbidden** | *Hell* (Access Denied) |
+| **`911`** | **Bad Parameters** | *Emergency Service* |
 | **`500`** | **Server Internal Error** | *Emergency Protocol* |
 
 ---
@@ -37,19 +40,16 @@ Every reply contains a 3-digit status code, followed by a human-readable message
 ```text
 -> /login "neo"
 <- 007 Login successful
-
--> /logout
-<- 221 Logout successful
 ```
 
-### 2. Information Extraction
+### 4. Changing Context
 ```text
--> /help
-<- 067 Help content follows...
+-> /use "team_uuid"
+<- 394 Switched context
 ```
 
-### 3. Error Handling
+### 5. Creating Resources
 ```text
--> /users
-<- 666 Not logged in
+-> /create "My Team" "Description"
+<- 777 Team created
 ```
