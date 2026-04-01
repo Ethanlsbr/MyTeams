@@ -36,6 +36,39 @@ static void save_teams(FILE *fp, team_t *teams)
     fwrite(&count, sizeof(int), 1, fp);
 }
 
+static void load_users(FILE *fp, db_t *db)
+{
+    int count = 0;
+    user_t *new_node = NULL;
+
+    if (fread(&count, sizeof(int), 1, fp) != 1)
+        return;
+    for (int i = 0; i < count; i++) {
+        new_node = malloc(sizeof(user_t));
+        if (!new_node)
+            continue;
+        memset(new_node, 0, sizeof(user_t));
+        if (fread(new_node, sizeof(user_t) - sizeof(struct user_s *),
+            1, fp) != 1) {
+            free(new_node);
+            continue;
+        }
+        new_node->next = db->users;
+        db->users = new_node;
+        new_node->online = false;
+        server_event_user_loaded(new_node->id, new_node->username);
+    }
+}
+
+static void load_teams(FILE *fp, db_t *db)
+{
+    int count = 0;
+
+    (void)db;
+    if (fread(&count, sizeof(int), 1, fp) != 1)
+        return;
+}
+
 int save_db(const char *path, db_t *db)
 {
     FILE *fp = fopen(path, "wb");
@@ -50,7 +83,12 @@ int save_db(const char *path, db_t *db)
 
 int load_db(const char *path, db_t *db)
 {
-    (void)path;
-    (void)db;
+    FILE *fp = fopen(path, "rb");
+
+    if ((!fp) || (!db))
+        return -1;
+    load_users(fp, db);
+    load_teams(fp, db);
+    fclose(fp);
     return 0;
 }
