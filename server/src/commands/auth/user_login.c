@@ -58,6 +58,12 @@ bool create_user(user_t **users, const char *name)
     return false;
 }
 
+// Create and login a new user if not existing.
+// Returns true if successfully created, false if user already exists
+// or creation fails.
+//
+// users -> Whole users struct with &
+// name -> Name of the user to login or create
 bool user_login(user_t **users, const char *name)
 {
     if ((!users) || (!name) || (name[0] == '\0'))

@@ -38,6 +38,13 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
     return new_team;
 }
 
+// Create a new team.
+// Return true if creation is successfull, false otherwise.
+//
+// teams -> Whole teams struct
+// name -> Name of the new team
+// desc -> Description of the new team
+// user_id -> Id of the user who created the new team
 bool teams_create(team_t *teams, const char *name,
         const char *desc, const char *user_id)
 {

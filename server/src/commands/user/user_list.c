@@ -7,6 +7,11 @@
 
 #include "server.h"
 
+// List all user on the server.
+// Returns false if user is NULL.
+//
+// users -> Whole users struct
+// sockfd -> File descriptor of the client
 bool list_all_user(user_t *users, int sockfd)
 {
     user_t *users_cpy;

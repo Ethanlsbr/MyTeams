@@ -20,6 +20,12 @@ bool find_user_subs(sub_t *subs, const char *user_id)
     return false;
 }
 
+// Print all teams subs of the user.
+// Return false if args equal to NULL, true otherwise.
+//
+// teams -> Whole teams struct
+// user_id -> Id of the user
+// sockfd -> File descriptor of the client
 bool get_user_subs(team_t *teams, const char *user_id, int sockfd)
 {
     team_t *teams_cpy = teams;

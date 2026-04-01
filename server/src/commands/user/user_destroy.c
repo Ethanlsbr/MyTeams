@@ -7,6 +7,11 @@
 
 #include "server.h"
 
+// Free a specific user.
+// Returns true if free is successfull, false otherwise.
+//
+// users -> Whole users struct
+// name -> Name of the user to Destroy
 bool destroy_user(user_t *users, const char *name)
 {
     user_t *users_cpy;
@@ -28,6 +33,10 @@ bool destroy_user(user_t *users, const char *name)
     return false;
 }
 
+// Free all user form server.
+// Supposed to use at server shutdown.
+//
+// users -> Whole users struct
 void destroy_all_user(user_t *users)
 {
     user_t *tmp;

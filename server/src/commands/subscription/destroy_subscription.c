@@ -7,6 +7,9 @@
 
 #include "server.h"
 
+// Destroy all subs from a team
+//
+// subs -> subscription struct of a specific team
 void destroy_subscription(sub_t *subs)
 {
     sub_t *tmp;

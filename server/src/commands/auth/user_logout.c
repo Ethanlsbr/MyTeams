@@ -7,6 +7,11 @@
 
 #include "server.h"
 
+// Logout a user from the online state.
+// Returns true if logout is successfull, false otherwise.
+//
+// users -> Whole users struct
+// name -> Name of the user to logout
 bool user_logout(user_t *users, char *name)
 {
     user_t *users_cpy;

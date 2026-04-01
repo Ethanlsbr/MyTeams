@@ -7,6 +7,11 @@
 
 #include "server.h"
 
+// Destroy a specific team.
+// Return true if successfull, false otherwise.
+//
+// teams -> whole team struct
+// name -> Name of the team to destroy
 bool destroy_team(team_t *teams, const char *name)
 {
     team_t *teams_cpy;
@@ -31,6 +36,10 @@ bool destroy_team(team_t *teams, const char *name)
     return false;
 }
 
+// Destroy all teams.
+// Supposed to use at server shutdown.
+//
+// teams -> Whole teams struct
 void destroy_all_teams(team_t *teams)
 {
     team_t *tmp;

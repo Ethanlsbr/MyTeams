@@ -7,6 +7,11 @@
 
 #include "server.h"
 
+// Unsubscribe a specific user.
+// Returns true if successfull, false otherwise.
+//
+// teams -> Specific team to unsubscribe the user from
+// user_id -> Id of the user to unsubscribe
 bool unsubscribe_user(team_t *teams, const char *user_id)
 {
     sub_t *subs_cpy;
