@@ -15,4 +15,11 @@
 int save_db(const char *path, db_t *db);
 int load_db(const char *path, db_t *db);
 
+void save_users(FILE *fp, user_t *users);
+void save_teams(FILE *fp, team_t *teams);
+void save_subs(FILE *fp, sub_t *subs);
+
+void load_users(FILE *fp, db_t *db);
+void load_teams(FILE *fp, db_t *db);
+
 #endif /* !PERSISTENCE_H_ */

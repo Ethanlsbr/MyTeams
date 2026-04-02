@@ -15,6 +15,8 @@ CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../myteams
 
 SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/*.c) \
+			  $(wildcard src/save/*.c) \
+			  $(wildcard src/load/*.c) \
               $(wildcard src/commands/auth/*.c) \
               $(wildcard src/commands/user/*.c)	\
               $(wildcard src/commands/subscription/*.c)
