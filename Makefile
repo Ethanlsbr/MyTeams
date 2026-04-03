@@ -6,19 +6,19 @@
 ##
 
 all:
-	$(MAKE) -C server
-	$(MAKE) -C client
+	@$(MAKE) --no-print-directory -C server
+	@$(MAKE) --no-print-directory -C client
 
 clean:
-	$(MAKE) -C server clean
-	$(MAKE) -C client clean
+	@$(MAKE) --no-print-directory -C server clean
+	@$(MAKE) --no-print-directory -C client clean
 
 fclean:
-	$(MAKE) -C server fclean
-	$(MAKE) -C client fclean
+	@$(MAKE) --no-print-directory -C server fclean
+	@$(MAKE) --no-print-directory -C client fclean
 
 re:
-	$(MAKE) -C server re
-	$(MAKE) -C client re
+	@$(MAKE) --no-print-directory -C server re
+	@$(MAKE) --no-print-directory -C client re
 
 .PHONY:	all clean fclean re
