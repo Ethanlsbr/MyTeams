@@ -21,5 +21,6 @@ void save_subs(FILE *fp, sub_t *subs);
 
 void load_users(FILE *fp, db_t *db);
 void load_teams(FILE *fp, db_t *db);
+void load_subs(FILE *fp, team_t *team);
 
 #endif /* !PERSISTENCE_H_ */
