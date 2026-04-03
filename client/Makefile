@@ -5,7 +5,7 @@
 ## Client Makefile
 ##
 
-NAME        = ../myteams_client
+NAME        = ../myteams_cli
 BUILD_DIR   = build
 
 CC          = gcc
