@@ -70,5 +70,5 @@ void server_destroy(server_t *srv)
 
 int server_run(server_t *srv)
 {
-    return execute_select(srv);
+    return execute_poll(srv);
 }
