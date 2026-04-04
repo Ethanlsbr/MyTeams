@@ -22,7 +22,7 @@ SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/subscription/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
-LDFLAGS     = -L../myteams -lmyteams -luuid -Wl,-rpath,'$$ORIGIN/myteams'
+LDFLAGS     = -L../myteams -lmyteams -luuid
 
 # COLORS
 CYBER_OK        = \033[38;5;199m☠\033[0m
