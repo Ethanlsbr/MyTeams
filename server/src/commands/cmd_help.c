@@ -10,12 +10,10 @@
 
 void handle_help(server_t *srv, client_t *cli, command_t *cmd)
 {
-    char *help = "Usage:\n"
-        "  /help, /login, /logout, /users, /user, /send, /messages\n"
-        "  /subscribe, /subscribed, /unsubscribe, /use, /create\n"
-        "  /list, /info\n";
+    char *help = "Usage: /help /login /logout /users /user /send /messages "
+        "/subscribe /subscribed /unsubscribe /use /create /list /info";
 
     (void)srv;
     (void)cmd;
-    dprintf(cli->socket_fd, "%s Help content:\n%s", CODE_HELP, help);
+    dprintf(cli->socket_fd, "%s \"%s\"\n", CODE_HELP, help);
 }

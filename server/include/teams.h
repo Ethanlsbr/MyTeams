@@ -10,7 +10,10 @@
 
     #include "server.h"
 
-bool teams_create(team_t *teams, const char *name,
+    team_t *get_team_by_name(team_t *teams, const char *name);
+    team_t *get_team_by_id(team_t *teams, const char *id);
+    bool list_all_teams(team_t *teams, int sockfd);
+bool teams_create(team_t **teams, const char *name,
     const char *desc, const char *user_id);
 void destroy_all_teams(team_t *teams);
 bool destroy_team(team_t *teams, const char *name);

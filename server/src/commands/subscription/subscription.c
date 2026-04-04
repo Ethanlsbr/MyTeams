@@ -7,6 +7,21 @@
 
 #include "server.h"
 
+bool has_subscription(team_t *team, const char *user_id)
+{
+    sub_t *subs_cpy;
+
+    if (!team || !user_id)
+        return false;
+    subs_cpy = team->subs;
+    while (subs_cpy != NULL) {
+        if (strcasecmp(subs_cpy->user_id, user_id) == 0)
+            return true;
+        subs_cpy = subs_cpy->next;
+    }
+    return false;
+}
+
 bool find_subs(sub_t *subs, const char *user_id)
 {
     sub_t *subs_cpy = subs;
@@ -24,6 +39,8 @@ sub_t *add_subs_node(const char *user_id)
 {
     sub_t *new_subs = malloc(sizeof(sub_t));
 
+    if (!new_subs)
+        return NULL;
     strcpy(new_subs->user_id, user_id);
     new_subs->next = NULL;
     return new_subs;
@@ -37,18 +54,22 @@ sub_t *add_subs_node(const char *user_id)
 bool add_subscription(team_t *teams, const char *user_id)
 {
     sub_t *subs_cpy;
+    sub_t *new_subs;
 
     if ((!teams) || (!user_id) || (!find_subs(teams->subs, user_id))) {
         return false;
     }
     if (!teams->subs) {
         teams->subs = add_subs_node(user_id);
-        return true;
+        return teams->subs != NULL;
     }
     subs_cpy = teams->subs;
     while (subs_cpy != NULL) {
-        if (subs_cpy->next) {
-            subs_cpy->next = add_subs_node(user_id);
+        if (subs_cpy->next == NULL) {
+            new_subs = add_subs_node(user_id);
+            if (!new_subs)
+                return false;
+            subs_cpy->next = new_subs;
             return true;
         }
         subs_cpy = subs_cpy->next;

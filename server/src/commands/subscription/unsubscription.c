@@ -23,7 +23,10 @@ bool unsubscribe_user(team_t *teams, const char *user_id)
     prev = teams->subs;
     while (subs_cpy != NULL) {
         if (strcasecmp(subs_cpy->user_id, user_id) == 0) {
-            prev->next = subs_cpy->next;
+            if (subs_cpy == teams->subs)
+                teams->subs = subs_cpy->next;
+            else
+                prev->next = subs_cpy->next;
             free(subs_cpy);
             return true;
         }

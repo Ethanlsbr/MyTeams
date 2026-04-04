@@ -11,8 +11,10 @@
 #include "server.h"
 
 bool add_subscription(team_t *teams, const char *id);
+bool has_subscription(team_t *team, const char *user_id);
 bool unsubscribe_user(team_t *teams, const char *user_id);
 bool get_user_subs(team_t *teams, const char *user_id, int sockfd);
+bool get_team_subscribers(team_t *team, user_t *users, int sockfd);
 void destroy_subscription(sub_t *subs);
 
 #endif

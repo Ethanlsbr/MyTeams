@@ -6,6 +6,8 @@
 */
 
 #include "server.h"
+#include "protocol_codes.h"
+#include "user.h"
 
 bool find_user_subs(sub_t *subs, const char *user_id)
 {
@@ -34,9 +36,35 @@ bool get_user_subs(team_t *teams, const char *user_id, int sockfd)
         return false;
     while (teams_cpy != NULL) {
         if (find_user_subs(teams_cpy->subs, user_id)) {
-            dprintf(sockfd, "%s\n", teams_cpy->name);
+            dprintf(sockfd, "%s \"%s\" \"%s\" \"%s\"\n",
+                CODE_SUCCESS,
+                teams_cpy->id,
+                teams_cpy->name,
+                teams_cpy->desc);
         }
         teams_cpy = teams_cpy->next;
+    }
+    return true;
+}
+
+bool get_team_subscribers(team_t *team, user_t *users, int sockfd)
+{
+    sub_t *subs_cpy;
+    user_t *user;
+
+    if (!team)
+        return false;
+    subs_cpy = team->subs;
+    while (subs_cpy != NULL) {
+        user = get_user_by_id(users, subs_cpy->user_id);
+        if (user != NULL) {
+            dprintf(sockfd, "%s \"%s\" \"%s\" \"%d\"\n",
+                CODE_SUCCESS,
+                user->id,
+                user->username,
+                user->online ? 1 : 0);
+        }
+        subs_cpy = subs_cpy->next;
     }
     return true;
 }
