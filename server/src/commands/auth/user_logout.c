@@ -12,17 +12,16 @@
 //
 // users -> Whole users struct
 // name -> Name of the user to logout
-bool user_logout(user_t *users, char *name)
+bool user_logout(user_t *users, const char *id)
 {
     user_t *users_cpy;
 
-    if ((!users) || (!name) || (name[0] == '\0'))
+    if ((!users) || (!id) || (id[0] == '\0'))
         return false;
     users_cpy = users;
     while (users_cpy != NULL) {
-        if (strcasecmp(users_cpy->username, name) == 0) {
+        if (strcasecmp(users_cpy->id, id) == 0) {
             users_cpy->online = false;
-            server_event_user_logged_out(users_cpy->id);
             return true;
         }
         users_cpy = users_cpy->next;

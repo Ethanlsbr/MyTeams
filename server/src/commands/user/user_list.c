@@ -6,6 +6,7 @@
 */
 
 #include "server.h"
+#include "protocol_codes.h"
 
 // List all user on the server.
 // Returns false if user is NULL.
@@ -20,7 +21,11 @@ bool list_all_user(user_t *users, int sockfd)
         return false;
     users_cpy = users;
     while (users_cpy != NULL) {
-        dprintf(sockfd, "%s\n", users_cpy->username);
+        dprintf(sockfd, "%s \"%s\" \"%s\" \"%d\"\n",
+            CODE_SUCCESS,
+            users_cpy->id,
+            users_cpy->username,
+            users_cpy->online ? 1 : 0);
         users_cpy = users_cpy->next;
     }
     return true;
