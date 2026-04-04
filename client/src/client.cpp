@@ -72,6 +72,10 @@ namespace myteams {
             _running = false;
             return;
         }
+        if (input == "/quit") {
+            _running = false;
+            return;
+        }
         if (!input.empty()) {
             input += "\n";
             write(_socket, input.c_str(), input.length());
