@@ -11,6 +11,7 @@
 #include <string>
 
 namespace myteams {
+    class ResponseParser;
     class Client {
         public:
             Client(const std:: string& ip, int port);
@@ -25,5 +26,6 @@ namespace myteams {
             void setupConnection(const std:: string& ip, int port);
             void handleServerResponse(struct pollfd &fd);
             void handleUserInput(struct pollfd &fd);
+            void dispatchEvent(const ResponseParser &parser);
     };
 }

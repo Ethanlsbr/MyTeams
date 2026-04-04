@@ -12,7 +12,10 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <poll.h>
-
+extern "C" {
+    int client_event_logged_in(char const *user_uuid, const char *user_name);
+    int client_event_logged_out(char const *user_uuid, const char *user_name);
+}
 namespace myteams {
     Client::Client(const std:: string& ip, int port) : _socket(-1), _running(false) {
         setupConnection(ip, port);
@@ -49,6 +52,17 @@ namespace myteams {
         }
         buffer[bytes] = '\0';
         parser.parse(buffer);
+        dispatchEvent(parser);
+    }
+    void Client::dispatchEvent(const ResponseParser &parser) {
+        int code = parser.getCode();
+        const std:: vector<std:: string>& args = parser.getArgs();
+        if ((code == 7) && (args.size() >= 2))
+            client_event_logged_in(args[0].c_str(), args[1].c_str());
+        else if (code == 7)
+            std:: cerr << "\n[!] WARNING: Ethan to do fix commands return" << std:: endl;
+        if ((code == 2) && (args.size() >= 2))
+            client_event_logged_out(args[0].c_str(), args[1].c_str());
     }
     void Client::handleUserInput(struct pollfd &fd) {
         std:: string input;
