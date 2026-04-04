@@ -8,6 +8,7 @@
 #include "client.hpp"
 #include "responseparser.hpp"
 #include <iostream>
+#include <algorithm>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <unistd.h>
@@ -15,9 +16,21 @@
 extern "C" {
     int client_event_logged_in(char const *user_uuid, const char *user_name);
     int client_event_logged_out(char const *user_uuid, const char *user_name);
+    int client_event_team_created(
+        char const *team_uuid,
+        char const *team_name,
+        char const *team_description);
+    int client_print_users(
+        char const *user_uuid,
+        char const *user_name,
+        int user_status);
+    int client_print_teams(
+        char const *team_uuid,
+        char const *team_name,
+        char const *team_description);
 }
 namespace myteams {
-    Client::Client(const std:: string& ip, int port) : _socket(-1), _running(false) {
+    Client::Client(const std:: string& ip, int port) : _socket(-1), _running(false), _lastArgCount(0) {
         setupConnection(ip, port);
     }
     Client::~Client() {
@@ -40,6 +53,8 @@ namespace myteams {
     void Client::handleServerResponse(struct pollfd &fd) {
         char buffer[2048];
         ssize_t bytes = 0;
+        size_t pos = 0;
+        std::string line;
         ResponseParser parser;
 
         if (!(fd.revents & POLLIN) && !(fd.revents & POLLHUP))
@@ -51,8 +66,13 @@ namespace myteams {
             return;
         }
         buffer[bytes] = '\0';
-        parser.parse(buffer);
-        dispatchEvent(parser);
+        _recvBuffer.append(buffer, static_cast<size_t>(bytes));
+        while ((pos = _recvBuffer.find('\n')) != std::string::npos) {
+            line = _recvBuffer.substr(0, pos + 1);
+            _recvBuffer.erase(0, pos + 1);
+            parser.parse(line);
+            dispatchEvent(parser);
+        }
     }
     void Client::dispatchEvent(const ResponseParser &parser) {
         int code = parser.getCode();
@@ -61,8 +81,16 @@ namespace myteams {
             client_event_logged_in(args[0].c_str(), args[1].c_str());
         else if (code == 7)
             std:: cerr << "\n[!] WARNING: Ethan to do fix commands return" << std:: endl;
-        if ((code == 2) && (args.size() >= 2))
+        if ((code == 221) && (args.size() >= 2))
             client_event_logged_out(args[0].c_str(), args[1].c_str());
+        else if ((code == 777) && (args.size() >= 3))
+            client_event_team_created(args[0].c_str(), args[1].c_str(), args[2].c_str());
+        else if ((code == 1) && (args.size() >= 3)) {
+            if ((_lastCommand == "/users") || ((_lastCommand == "/subscribed") && (_lastArgCount == 1)))
+                client_print_users(args[0].c_str(), args[1].c_str(), std::stoi(args[2]));
+            else if ((_lastCommand == "/list") || ((_lastCommand == "/subscribed") && (_lastArgCount == 0)))
+                client_print_teams(args[0].c_str(), args[1].c_str(), args[2].c_str());
+        }
     }
     void Client::handleUserInput(struct pollfd &fd) {
         std:: string input;
@@ -77,6 +105,8 @@ namespace myteams {
             return;
         }
         if (!input.empty()) {
+            _lastCommand = input.substr(0, input.find(' '));
+            _lastArgCount = static_cast<int>(std::count(input.begin(), input.end(), '"') / 2);
             input += "\n";
             write(_socket, input.c_str(), input.length());
         }

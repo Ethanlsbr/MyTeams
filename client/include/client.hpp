@@ -22,6 +22,9 @@ namespace myteams {
         private:
             int _socket;
             bool _running;
+            std::string _lastCommand;
+            int _lastArgCount;
+            std::string _recvBuffer;
             
             void setupConnection(const std:: string& ip, int port);
             void handleServerResponse(struct pollfd &fd);
