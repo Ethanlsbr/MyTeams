@@ -6,6 +6,12 @@
 */
 
 #include "client.hpp"
+#include "responseparser.hpp"
+#include <iostream>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <poll.h>
 
 namespace myteams {
     Client::Client(const std:: string& ip, int port) : _socket(-1), _running(false) {
@@ -31,6 +37,8 @@ namespace myteams {
     void Client::handleServerResponse(struct pollfd &fd) {
         char buffer[2048];
         ssize_t bytes = 0;
+        ResponseParser parser;
+
         if (!(fd.revents & POLLIN) && !(fd.revents & POLLHUP))
             return;
         bytes = read(_socket, buffer, sizeof(buffer) - 1);
@@ -40,7 +48,7 @@ namespace myteams {
             return;
         }
         buffer[bytes] = '\0';
-        std:: cout << buffer;
+        parser.parse(buffer);
     }
     void Client::handleUserInput(struct pollfd &fd) {
         std:: string input;

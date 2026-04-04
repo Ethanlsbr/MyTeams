@@ -13,7 +13,7 @@
 namespace myteams {
     class Client {
         public:
-            Client(const std::string& ip, int port);
+            Client(const std:: string& ip, int port);
             ~Client();
             
             void run();
@@ -22,7 +22,7 @@ namespace myteams {
             int _socket;
             bool _running;
             
-            void setupConnection(const std::string& ip, int port);
+            void setupConnection(const std:: string& ip, int port);
             void handleServerResponse(struct pollfd &fd);
             void handleUserInput(struct pollfd &fd);
     };
