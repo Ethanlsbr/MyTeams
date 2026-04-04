@@ -14,12 +14,12 @@ static const handler_map_t HANDLERS[] = {
     {CMD_LOGIN, &handle_login},
     {CMD_LOGOUT, &handle_logout},
     {CMD_USERS, &handle_users},
-    // {CMD_CREATE, &handle_teams_create},
-    // {CMD_LIST, &handle_teams_list},
-    // {CMD_USE, &handle_use},
-    // {CMD_SUBSCRIBE, &handle_subscribe},
-    // {CMD_UNSUBSCRIBE, &handle_unsubscribe},
-    // {CMD_SUBSCRIBED, &handle_subscribed},
+    {CMD_CREATE, &handle_teams_create},
+    {CMD_LIST, &handle_teams_list},
+    {CMD_USE, &handle_use},
+    {CMD_SUBSCRIBE, &handle_subscribe},
+    {CMD_UNSUBSCRIBE, &handle_unsubscribe},
+    {CMD_SUBSCRIBED, &handle_subscribed},
     {NULL, NULL}
 };
 

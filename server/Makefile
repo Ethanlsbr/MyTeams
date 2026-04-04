@@ -18,6 +18,7 @@ SRCS        = $(wildcard src/*.c) \
 			  $(wildcard src/save/*.c) \
 			  $(wildcard src/load/*.c) \
               $(wildcard src/commands/auth/*.c) \
+			  $(wildcard src/commands/teams/*.c) \
               $(wildcard src/commands/user/*.c)	\
               $(wildcard src/commands/subscription/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
