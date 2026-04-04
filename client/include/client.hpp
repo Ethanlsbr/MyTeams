@@ -1,0 +1,29 @@
+#pragma once
+
+#include <string>
+#include <vector>
+#include <poll.h>
+#include <iostream>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <stdexcept>
+#include <string>
+
+namespace myteams {
+    class Client {
+        public:
+            Client(const std::string& ip, int port);
+            ~Client();
+            
+            void run();
+
+        private:
+            int _socket;
+            bool _running;
+            
+            void setupConnection(const std::string& ip, int port);
+            void handleServerResponse(struct pollfd &fd);
+            void handleUserInput(struct pollfd &fd);
+    };
+}

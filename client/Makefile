@@ -8,15 +8,15 @@
 NAME        = ../myteams_cli
 BUILD_DIR   = build
 
-CC          = gcc
+CXX         = g++
 RM          = rm -rf
 
-CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../myteams
+CXXFLAGS    = -std=c++20 -Wall -Wextra -Werror -Iinclude -I ../myteams
 
-SRCS        = $(wildcard src/*.c)
-OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
+SRCS        = $(wildcard src/*.cpp)
+OBJS        = $(SRCS:%.cpp=$(BUILD_DIR)/%.o)
 
-LDFLAGS     = -L../myteams -lmyteams -luuid -Wl,-rpath,'$$ORIGIN/myteams'
+LDFLAGS     = -L../myteams -Wl,--no-as-needed -lmyteams -luuid -Wl,--as-needed
 
 # COLORS
 CYBER_OK        = \033[38;5;199m☠\033[0m
@@ -40,12 +40,12 @@ endef
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	@$(CC) $(OBJS) -o $@ $(CFLAGS) $(LDFLAGS)
+	@$(CXX) $(OBJS) -o $@ $(CXXFLAGS) $(LDFLAGS)
 	$(call PRINT_COMPILE)
 
-$(BUILD_DIR)/%.o: %.c
+$(BUILD_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
-	@$(CC) -c $< -o $@ $(CFLAGS)
+	@$(CXX) -c $< -o $@ $(CXXFLAGS)
 	$(call PRINT_COMPILE)
 
 clean:
