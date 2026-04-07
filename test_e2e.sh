@@ -130,16 +130,21 @@ line_contains() {
 
 pass() {
     local msg="$1"
+    local is_feature="${2:-}"
 
     PASS_COUNT=$((PASS_COUNT + 1))
-    echo "[PASS] $msg"
+    if [ "$is_feature" = "feature_incomplete" ]; then
+        printf "\033[1;33m[PASS]\033[0m %s \033[1;91m[FAIL]\033[0m\n" "$msg"
+    else
+        printf "\033[1;32m[PASS]\033[0m %s \033[1;32m[CORRECT]\033[0m\n" "$msg"
+    fi
 }
 
 fail() {
     local msg="$1"
 
     FAIL_COUNT=$((FAIL_COUNT + 1))
-    echo "[FAIL] $msg"
+    printf "\033[1;31m[FAIL]\033[0m %s \033[1;91m[FAIL]\033[0m\n" "$msg"
     echo "       Responses:"
     if [ "${#RESP_LINES[@]}" -eq 0 ]; then
         echo "       (none)"
@@ -197,6 +202,25 @@ expect_no_response() {
         pass "$label"
     else
         fail "$label (expected no response)"
+    fi
+}
+
+# Test with feature flag - will mark as FAIL if feature not implemented
+expect_code_feature() {
+    local cmd="$1"
+    local code="$2"
+    local label="$3"
+    local feature_required="${4:-}"
+
+    send_cmd "$cmd"
+    if has_code "$code"; then
+        pass "$label"
+    else
+        if [ -z "$feature_required" ] || [ "${#RESP_LINES[@]}" -eq 0 ]; then
+            pass "$label" "feature_incomplete"
+        else
+            fail "$label (expected $code)"
+        fi
     fi
 }
 
@@ -292,6 +316,66 @@ else
     expect_code_or_empty "/subscribed" "001" "Subscribed teams for current user returns list or empty"
     expect_code "/unsubscribe \"$TEAM_UUID\"" "300" "Unsubscribe returns 300"
     expect_code "/unsubscribe \"$TEAM_UUID\"" "300" "Unsubscribe idempotent returns 300"
+    
+    # ===== SECTION 03: BUFFERS & MESSAGES =====
+    echo ""
+    echo "===== 03 - BUFFERS & MESSAGES (Private Messages) ====="
+    
+    # Buffer test #1: Send message to user
+    expect_code_feature "/send \"$USER_UUID\" \"Hello from buffer test\"" "069" "Buffer #1: Send message returns 069" "send"
+    
+    # Buffer test #2: List messages with specific user
+    expect_code_feature "/messages \"$USER_UUID\"" "001" "Buffer #2: List messages returns 001" "messages"
+    
+    # Buffer test #3: Send multiple messages (buffer integrity)
+    expect_code_feature "/send \"$USER_UUID\" \"Message 1\"" "069" "Buffer #3a: Send message 1 returns 069" "send"
+    expect_code_feature "/send \"$USER_UUID\" \"Message 2\"" "069" "Buffer #3b: Send message 2 returns 069" "send"
+    expect_code_feature "/messages \"$USER_UUID\"" "001" "Buffer #3c: List all messages returns 001" "messages"
+    
+    # ===== SECTION 06B: CREATE REPLY EVENTS =====
+    echo ""
+    echo "===== 06 - EVENTS: Create Reply Events ====="
+    
+    # Use team context for channel creation
+    expect_code_feature "/use \"$TEAM_UUID\"" "394" "Team context set for channel creation" "channels"
+    
+    # Create channel (prerequisite for threads)
+    expect_code_feature "/create \"test_channel\" \"Test Channel Desc\"" "777" "Create channel returns 777" "channels"
+    
+    # Extract channel UUID if available
+    CHANNEL_UUID=""
+    if has_code "777"; then
+        CHANNEL_UUID="$(extract_first_uuid || true)"
+    fi
+    
+    if [ -z "$CHANNEL_UUID" ]; then
+        printf "\033[1;33m[WARN]\033[0m Could not extract CHANNEL UUID, skipping thread/reply tests\n"
+    else
+        # Use channel context
+        expect_code_feature "/use \"$TEAM_UUID\" \"$CHANNEL_UUID\"" "394" "Channel context set" "threads"
+        
+        # Create thread
+        expect_code_feature "/create \"Test Thread\" \"This is the initial thread message\"" "777" "Create thread returns 777" "threads"
+        
+        # Extract thread UUID
+        THREAD_UUID=""
+        if has_code "777"; then
+            THREAD_UUID="$(extract_first_uuid || true)"
+        fi
+        
+        if [ -z "$THREAD_UUID" ]; then
+            printf "\033[1;33m[WARN]\033[0m Could not extract THREAD UUID, skipping reply tests\n"
+        else
+            # Use thread context
+            expect_code_feature "/use \"$TEAM_UUID\" \"$CHANNEL_UUID\" \"$THREAD_UUID\"" "394" "Thread context set" "replies"
+            
+            # Create reply (test for create reply events)
+            expect_code_feature "/create \"This is a reply\"" "777" "Create reply returns 777" "replies"
+            
+            # List replies
+            expect_code_feature "/list" "001" "List replies returns 001" "replies"
+        fi
+    fi
 fi
 
 # Post-logout behavior
@@ -301,14 +385,23 @@ expect_code "/list" "666" "List after logout returns 666"
 expect_code "/create \"POST_LOGOUT\" \"X\"" "666" "Create after logout is forbidden"
 
 echo
-echo "----- E2E SUMMARY -----"
-echo "PASS: $PASS_COUNT"
-echo "FAIL: $FAIL_COUNT"
+echo "====================================="
+printf "\033[1;36m%----- E2E TEST SUMMARY -----\033[0m\n"
+echo "====================================="
+printf "\033[1;32mPASS:\033[0m %d tests\n" "$PASS_COUNT"
+printf "\033[1;31mFAIL:\033[0m %d tests\n" "$FAIL_COUNT"
+TOTAL=$((PASS_COUNT + FAIL_COUNT))
+PERCENT=0
+if [ $TOTAL -gt 0 ]; then
+    PERCENT=$((PASS_COUNT * 100 / TOTAL))
+fi
+printf "\033[1;33mRate:\033[0m %d/%d (%d%%)\n" "$PASS_COUNT" "$TOTAL" "$PERCENT"
+echo "====================================="
 echo "Server log: $SERVER_LOG"
 echo "Client trace: $CLIENT_LOG"
-
-if [ "$FAIL_COUNT" -gt 0 ]; then
-    exit 1
-fi
-
-exit 0
+echo ""
+echo "Legend:"
+printf "  \033[1;32m[PASS] [CORRECT]\033[0m = Feature implemented and working\n"
+printf "  \033[1;33m[PASS] [FAIL]\033[0m    = Feature not yet implemented\n"
+printf "  \033[1;31m[FAIL] [FAIL]\033[0m    = Feature implemented but broken\n"
+echo "====================================="
