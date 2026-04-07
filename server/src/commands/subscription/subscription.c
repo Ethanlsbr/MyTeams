@@ -49,7 +49,7 @@ sub_t *add_subs_node(const char *user_id)
 // Subscribe a specific user to a specific team.
 // Return true if successfull, false otherwise.
 //
-// teams -> Whole teams struct
+// teams -> Specific teams to subs the user
 // user_id -> Id of the user
 bool add_subscription(team_t *teams, const char *user_id)
 {

@@ -37,6 +37,7 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
     new_team->subs = NULL;
     new_team->channels = NULL;
     add_subscription(new_team, user_id);
+    channels_create(new_team, "General", "Default Channel");
     new_team->next = NULL;
     return new_team;
 }

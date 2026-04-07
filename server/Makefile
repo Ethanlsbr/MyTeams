@@ -20,7 +20,8 @@ SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/auth/*.c) \
 			  $(wildcard src/commands/teams/*.c) \
               $(wildcard src/commands/user/*.c)	\
-              $(wildcard src/commands/subscription/*.c)
+              $(wildcard src/commands/subscription/*.c)	\
+              $(wildcard src/commands/channels/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
 LDFLAGS     = -L../myteams -lmyteams -luuid

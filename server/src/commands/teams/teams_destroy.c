@@ -24,9 +24,8 @@ bool destroy_team(team_t *teams, const char *name)
     while (teams_cpy != NULL) {
         if (strcasecmp(teams_cpy->name, name) == 0) {
             prev->next = teams_cpy->next;
-            //to do
             destroy_subscription(teams_cpy->subs);
-            //destroy_channels(teams->channels);
+            destroy_all_channels(teams_cpy->channels);
             free(teams_cpy);
             return true;
         }
@@ -46,9 +45,8 @@ void destroy_all_teams(team_t *teams)
 
     while (teams != NULL) {
         tmp = teams->next;
-        //to do
         destroy_subscription(teams->subs);
-        //destroy_channels(teams->channels);
+        destroy_all_channels(teams->channels);
         free(teams);
         teams = tmp;
     }

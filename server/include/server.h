@@ -26,6 +26,7 @@
 #include "parser.h"
 #include "teams.h"
 #include "subscription.h"
+#include "channels.h"
 
 #ifndef SERVER_H_
     #define SERVER_H_
