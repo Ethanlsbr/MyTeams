@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>myTeams Bonus UI</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <header class="topbar">
+      <div class="brand">
+        <h1>myTeams //</h1>
+        <p>Cyber interface</p>
+      </div>
+      <div class="connect-box">
+        <button id="stopServerBtn" class="muted">Stop Server</button>
+      </div>
+    </header>
+    <main class="layout">
+      <section class="panel users">
+        <h2>Users</h2>
+        <div id="usersList" class="list"></div>
+      </section>
+      <section class="panel console">
+        <h2>Command Stream</h2>
+        <div id="consoleLog" class="log"></div>
+        <form id="commandForm" class="command-form">
+          <input id="commandInput" placeholder="/login \"neo\"" autocomplete="off" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+      <section class="panel teams">
+        <h2>Teams</h2>
+        <div id="teamsList" class="list"></div>
+      </section>
+    </main>
+    <footer class="statusbar">
+      <span id="statusLed" class="led led-off"></span>
+      <span id="statusText">Disconnected</span>
+      <span id="currentUser">No active session</span>
+    </footer>
+    <script src="/app.js"></script>
+  </body>
+</html>
