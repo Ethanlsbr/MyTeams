@@ -58,7 +58,10 @@ void handle_use(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s Parameters error\n", CODE_BAD_PARAMS);
         return;
     }
-    team = get_team_by_id(srv->data->teams, cmd->args[0]);
+    team = get_team_by_name(srv->data->teams, cmd->args[0]);
+    if (!team) {
+        team = get_team_by_id(srv->data->teams, cmd->args[0]);
+    }
     if (!team) {
         dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
         return;
