@@ -22,5 +22,11 @@
     #define CMD_CREATE "/create"
     #define CMD_LIST "/list"
     #define CMD_INFO "/info"
+    #define CMD_CHANNELS "/channels"
+    #define CMD_CREATE_CHANNEL "/create_channel"
+    #define CMD_THREADS "/threads"
+    #define CMD_CREATE_THREAD "/create_thread"
+    #define CMD_COMMENTS "/comments"
+    #define CMD_CREATE_COMMENT "/create_comment"
 
 #endif /* !PROTOCOL_H_ */

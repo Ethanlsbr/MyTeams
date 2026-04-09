@@ -29,5 +29,12 @@ void handle_use(server_t *srv, client_t *cli, command_t *cmd);
 void handle_subscribe(server_t *srv, client_t *cli, command_t *cmd);
 void handle_unsubscribe(server_t *srv, client_t *cli, command_t *cmd);
 void handle_subscribed(server_t *srv, client_t *cli, command_t *cmd);
+void handle_channels_list(server_t *srv, client_t *cli, command_t *cmd);
+void handle_channels_create(server_t *srv, client_t *cli, command_t *cmd);
+void handle_channels_info(server_t *srv, client_t *cli, command_t *cmd);
+void handle_threads(server_t *srv, client_t *cli, command_t *cmd);
+void handle_create_thread(server_t *srv, client_t *cli, command_t *cmd);
+void handle_comments(server_t *srv, client_t *cli, command_t *cmd);
+void handle_create_comment(server_t *srv, client_t *cli, command_t *cmd);
 
 #endif /* !ROUTER_H_ */

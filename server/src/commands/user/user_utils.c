@@ -18,7 +18,7 @@ char *get_user_id(user_t *users, char *name)
 
     if ((!users) || (!name))
         return NULL;
-    while(users_cpy != NULL) {
+    while (users_cpy != NULL) {
         if (strcasecmp(users_cpy->username, name) == 0) {
             return strdup(users_cpy->id);
         }

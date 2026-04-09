@@ -38,7 +38,6 @@ void handle_teams_create(server_t *srv, client_t *cli, command_t *cmd)
 void handle_teams_list(server_t *srv, client_t *cli, command_t *cmd)
 {
     (void)cmd;
-
     if (!cli->logged) {
         dprintf(cli->socket_fd, "%s Not logged in\n", CODE_FORBIDDEN);
         return;

@@ -20,6 +20,13 @@ static const handler_map_t HANDLERS[] = {
     {CMD_SUBSCRIBE, &handle_subscribe},
     {CMD_UNSUBSCRIBE, &handle_unsubscribe},
     {CMD_SUBSCRIBED, &handle_subscribed},
+    {CMD_CHANNELS, &handle_channels_list},
+    {CMD_CREATE_CHANNEL, &handle_channels_create},
+    {CMD_INFO, &handle_channels_info},
+    {CMD_THREADS, &handle_threads},
+    {CMD_CREATE_THREAD, &handle_create_thread},
+    {CMD_COMMENTS, &handle_comments},
+    {CMD_CREATE_COMMENT, &handle_create_comment},
     {NULL, NULL}
 };
 
