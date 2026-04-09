@@ -20,6 +20,7 @@
 #include <poll.h>
 #include <unistd.h>
 #include <uuid/uuid.h>
+#include "protocol_codes.h"
 #include "../../myteams/logging_server.h"
 #include "teams_db.h"
 #include "user.h"
@@ -27,6 +28,8 @@
 #include "teams.h"
 #include "subscription.h"
 #include "channels.h"
+#include "thread.h"
+#include "comment.h"
 
 #ifndef SERVER_H_
     #define SERVER_H_

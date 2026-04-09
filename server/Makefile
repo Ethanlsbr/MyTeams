@@ -19,6 +19,9 @@ SRCS        = $(wildcard src/*.c) \
 			  $(wildcard src/load/*.c) \
               $(wildcard src/commands/auth/*.c) \
 			  $(wildcard src/commands/teams/*.c) \
+			  $(wildcard src/commands/channel/*.c) \
+			  $(wildcard src/commands/thread/*.c) \
+              $(wildcard src/commands/comment/*.c)	\
               $(wildcard src/commands/user/*.c)	\
               $(wildcard src/commands/subscription/*.c)	\
               $(wildcard src/commands/channels/*.c)

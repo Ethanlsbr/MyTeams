@@ -11,7 +11,6 @@ void load_teams(FILE *fp, db_t *db)
 {
     int count = 0;
     team_t *new_node = NULL;
-    int empty_chan = 0;
 
     if (fread(&count, sizeof(int), 1, fp) != 1)
         return;
@@ -24,7 +23,7 @@ void load_teams(FILE *fp, db_t *db)
         fread(new_node->id, sizeof(char), UUID_STR_LEN, fp);
         fread(new_node->desc, sizeof(char), MAX_DESCRIPTION_LENGTH, fp);
         load_subs(fp, new_node);
-        fread(&empty_chan, sizeof(int), 1, fp);
+        load_channels(fp, new_node);
         new_node->next = db->teams;
         db->teams = new_node;
     }

@@ -11,7 +11,6 @@ void save_teams(FILE *fp, team_t *teams)
 {
     int count = 0;
     team_t *curr = teams;
-    int empty_chan = 0;
 
     while (curr) {
         count++;
@@ -24,7 +23,7 @@ void save_teams(FILE *fp, team_t *teams)
         fwrite(curr->id, sizeof(char), UUID_STR_LEN, fp);
         fwrite(curr->desc, sizeof(char), MAX_DESCRIPTION_LENGTH, fp);
         save_subs(fp, curr->subs);
-        fwrite(&empty_chan, sizeof(int), 1, fp);
+        save_channels(fp, curr->channels);
         curr = curr->next;
     }
 }
