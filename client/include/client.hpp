@@ -25,7 +25,12 @@ namespace myteams {
             std::string _lastCommand;
             int _lastArgCount;
             std::string _recvBuffer;
-            
+            std::vector<std::string> _lastArgs;
+            std::string _selfUuid;
+            std::string _teamCtx;
+            std::string _chanCtx;
+            std::string _threadCtx;
+
             void setupConnection(const std:: string& ip, int port);
             void handleServerResponse(struct pollfd &fd);
             void handleUserInput(struct pollfd &fd);

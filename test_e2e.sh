@@ -85,6 +85,9 @@ if ! kill -0 "$CLI_PID" >/dev/null 2>&1; then
     exit 2
 fi
 
+# Give the connection time to stabilize before sending first commands
+sleep 0.5
+
 log_cmd() {
     local cmd="$1"
     echo "[CMD] $cmd" >>"$CLIENT_LOG"
@@ -96,12 +99,26 @@ send_cmd() {
 
     RESP_LINES=()
     log_cmd "$cmd"
-    printf '%s\n' "$cmd" >&"${CLI[1]}"
 
-    while IFS= read -r -t 0.35 line <&"${CLI[0]}"; do
+    # Flush stale lines still pending from previous commands to keep alignment.
+    while IFS= read -r -t 0 line <&"${CLI[0]}"; do
+        :
+    done
+
+    printf '%s\n' "$cmd" >&"${CLI[1]}"
+    # Avoid back-to-back command coalescing in a single recv() on fragile parsers.
+    sleep 0.05
+
+    # Wait longer for first response line, then quickly drain follow-up lines.
+    if IFS= read -r -t 0.8 line <&"${CLI[0]}"; then
         RESP_LINES+=("$line")
         echo "[RSP] $line" >>"$CLIENT_LOG"
-    done
+
+        while IFS= read -r -t 0.08 line <&"${CLI[0]}"; do
+            RESP_LINES+=("$line")
+            echo "[RSP] $line" >>"$CLIENT_LOG"
+        done
+    fi
 }
 
 has_code() {
@@ -386,7 +403,7 @@ expect_code "/create \"POST_LOGOUT\" \"X\"" "666" "Create after logout is forbid
 
 echo
 echo "====================================="
-printf "\033[1;36m%----- E2E TEST SUMMARY -----\033[0m\n"
+printf "\033[1;36m----- E2E TEST SUMMARY -----\033[0m\n"
 echo "====================================="
 printf "\033[1;32mPASS:\033[0m %d tests\n" "$PASS_COUNT"
 printf "\033[1;31mFAIL:\033[0m %d tests\n" "$FAIL_COUNT"

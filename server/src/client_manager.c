@@ -47,6 +47,12 @@ void disconnect_clients(server_t *srv)
 
     while (curr) {
         next = curr->next;
+        if ((curr->discard) && (curr->output_len == 0) && (curr->logged)) {
+            user_logout(srv->data->users, curr->user_id);
+            server_event_user_logged_out(curr->user_id);
+            curr->logged = false;
+            curr->user_id[0] = '\0';
+        }
         if ((curr->discard) && (curr->output_len == 0)
             && (curr->socket_fd >= 0)) {
             close(curr->socket_fd);

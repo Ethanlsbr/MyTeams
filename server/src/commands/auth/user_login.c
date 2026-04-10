@@ -45,7 +45,6 @@ user_t *add_user_node(const char *name)
     uuid_unparse(uuid, user->id);
     user->online = true;
     user->next = NULL;
-    server_event_user_logged_in(user->id);
     return user;
 }
 

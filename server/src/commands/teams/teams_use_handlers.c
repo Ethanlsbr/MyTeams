@@ -112,7 +112,7 @@ void handle_use(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s Parameters error\n", CODE_BAD_PARAMS);
         return;
     }
-    if (cli->team_ctx[0] == '\0') {
+    if ((cli->team_ctx[0] == '\0') || (cmd->arg_count == 1)) {
         use_team_nav(srv, cli, cmd->args[0]);
     } else if ((cmd->arg_count >= 2) &&
         (use_channel_nav(srv, cli, cmd->args[1]))) {

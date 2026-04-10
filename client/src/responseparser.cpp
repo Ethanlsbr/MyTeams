@@ -41,13 +41,6 @@ namespace myteams {
     void ResponseParser::parse(const std:: string& buffer) {
         extractCode(buffer);
         extractArgs(buffer);
-        std:: cout << "[Parsed] Code: " << _code << " | Args: ";
-        for (size_t i = 0; i < _args.size(); i++) {
-            std:: cout << _args[i];
-            if (i < _args.size() - 1)
-                std:: cout << ", ";
-        }
-        std:: cout << std:: endl;
     }
     int ResponseParser:: getCode() const {
         return _code;
