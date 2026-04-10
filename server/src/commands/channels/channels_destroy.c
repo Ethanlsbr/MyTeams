@@ -24,8 +24,7 @@ bool destroy_channel(team_t *teams, char *name)
     while (channel_cpy != NULL) {
         if (strcasecmp(channel_cpy->name, name) == 0) {
             prev->next = channel_cpy->next;
-            // to do
-            // destroy_threads();
+            destroy_all_threads(channel_cpy->threads);
             free(channel_cpy);
             return true;
         }
@@ -43,8 +42,7 @@ void destroy_all_channels(channel_t *channels)
 
     while (channels != NULL) {
         tmp = channels->next;
-        // to do
-        // destroy_threads();
+        destroy_all_threads(channels->threads);
         free(channels);
         channels = tmp;
     }
