@@ -257,7 +257,8 @@ extract_first_uuid() {
 expect_code "/teams" "666" "Unknown /teams returns 666"
 expect_code "/sub" "666" "Unknown /sub returns 666"
 expect_code "/subscribes \"abc\"" "666" "Unknown /subscribes returns 666"
-expect_code "/info" "666" "Unsupported /info returns 666"
+expect_code "/help" "067" "Help command returns 067"
+expect_code "/info" "666" "Info without login is forbidden"
 
 # Malformed commands (no quoted args) should yield no protocol answer
 expect_no_response "/login e2e_user" "Malformed /login without quotes gives no response"
@@ -268,6 +269,13 @@ expect_no_response "/subscribe 00000000-0000-0000-0000-000000000000" "Malformed 
 expect_code "/create \"$TEAM_A\" \"$DESC_A\"" "666" "Create without login is forbidden"
 expect_code "/list" "666" "List without login is forbidden"
 expect_code "/users" "666" "Users without login is forbidden"
+expect_code "/user \"00000000-0000-0000-0000-000000000000\"" "666" "User without login is forbidden"
+expect_code "/channels" "666" "Channels without login is forbidden"
+expect_code "/create_channel \"c\" \"d\"" "666" "Create_channel without login is forbidden"
+expect_code "/threads" "666" "Threads without login is forbidden"
+expect_code "/create_thread \"t\" \"b\"" "666" "Create_thread without login is forbidden"
+expect_code "/comments" "666" "Comments without login is forbidden"
+expect_code "/create_comment \"r\"" "666" "Create_comment without login is forbidden"
 expect_code "/use \"00000000-0000-0000-0000-000000000000\"" "666" "Use without login is forbidden"
 expect_code "/subscribe \"00000000-0000-0000-0000-000000000000\"" "666" "Subscribe without login is forbidden"
 expect_code "/unsubscribe \"00000000-0000-0000-0000-000000000000\"" "666" "Unsubscribe without login is forbidden"
@@ -294,6 +302,7 @@ expect_code "/login \"e2e_user_${RUN_ID}\"" "007" "Relogin same user returns 007
 expect_code "/create" "911" "Create without args returns 911"
 expect_code "/create \"one\"" "911" "Create with one arg returns 911"
 expect_code "/create \"a\" \"b\" \"c\"" "911" "Create with too many args returns 911"
+expect_code "/user" "911" "User without args returns 911"
 expect_code "/use" "911" "Use without args returns 911"
 expect_code "/use \"a\" \"b\"" "911" "Use with too many args returns 911"
 expect_code "/subscribe" "911" "Subscribe without args returns 911"
@@ -301,6 +310,20 @@ expect_code "/subscribe \"a\" \"b\"" "911" "Subscribe with too many args returns
 expect_code "/unsubscribe" "911" "Unsubscribe without args returns 911"
 expect_code "/unsubscribe \"a\" \"b\"" "911" "Unsubscribe with too many args returns 911"
 expect_code "/subscribed \"a\" \"b\"" "911" "Subscribed with too many args returns 911"
+expect_code "/send" "911" "Send without args returns 911"
+expect_code "/send \"a\"" "911" "Send with one arg returns 911"
+expect_code "/send \"a\" \"b\" \"c\"" "911" "Send with too many args returns 911"
+expect_code "/messages" "911" "Messages without args returns 911"
+expect_code "/messages \"a\" \"b\"" "911" "Messages with too many args returns 911"
+
+# User command behavior
+expect_code "/user \"$USER_UUID\"" "001" "User with existing UUID returns 001"
+expect_code "/user \"00000000-0000-0000-0000-000000000000\"" "404" "User unknown UUID returns 404"
+expect_code "/info" "042" "Info at root context returns current user"
+
+# Unknown user UUID paths
+expect_code "/send \"00000000-0000-0000-0000-000000000000\" \"x\"" "404" "Send unknown user returns 404"
+expect_code "/messages \"00000000-0000-0000-0000-000000000000\"" "404" "Messages unknown user returns 404"
 
 # Team creation and duplicate behavior
 send_cmd "/create \"$TEAM_A\" \"$DESC_A\""
@@ -333,6 +356,7 @@ else
     expect_code_or_empty "/subscribed" "001" "Subscribed teams for current user returns list or empty"
     expect_code "/unsubscribe \"$TEAM_UUID\"" "300" "Unsubscribe returns 300"
     expect_code "/unsubscribe \"$TEAM_UUID\"" "300" "Unsubscribe idempotent returns 300"
+    expect_code "/info" "666" "Info on unsubscribed team is forbidden"
     
     # ===== SECTION 03: BUFFERS & MESSAGES =====
     echo ""
@@ -348,6 +372,9 @@ else
     expect_code_feature "/send \"$USER_UUID\" \"Message 1\"" "069" "Buffer #3a: Send message 1 returns 069" "send"
     expect_code_feature "/send \"$USER_UUID\" \"Message 2\"" "069" "Buffer #3b: Send message 2 returns 069" "send"
     expect_code_feature "/messages \"$USER_UUID\"" "001" "Buffer #3c: List all messages returns 001" "messages"
+
+    # Re-subscribe before team-context modifications required by spec.
+    expect_code "/subscribe \"$TEAM_UUID\"" "300" "Re-subscribe for team modifications"
     
     # ===== SECTION 06B: CREATE REPLY EVENTS =====
     echo ""
@@ -355,6 +382,7 @@ else
     
     # Use team context for channel creation
     expect_code_feature "/use \"$TEAM_UUID\"" "394" "Team context set for channel creation" "channels"
+    expect_code "/info" "042" "Info at team context returns 042"
     
     # Create channel (prerequisite for threads)
     expect_code_feature "/create \"test_channel\" \"Test Channel Desc\"" "777" "Create channel returns 777" "channels"
@@ -370,6 +398,12 @@ else
     else
         # Use channel context
         expect_code_feature "/use \"$TEAM_UUID\" \"$CHANNEL_UUID\"" "394" "Channel context set" "threads"
+        expect_code "/info" "042" "Info at channel context returns 042"
+
+        # Thread creation should be blocked when not subscribed.
+        expect_code "/unsubscribe \"$TEAM_UUID\"" "300" "Unsubscribe before thread create check"
+        expect_code "/create \"Forbidden Thread\" \"Should fail\"" "666" "Create thread while unsubscribed is forbidden"
+        expect_code "/subscribe \"$TEAM_UUID\"" "300" "Re-subscribe to allow thread create"
         
         # Create thread
         expect_code_feature "/create \"Test Thread\" \"This is the initial thread message\"" "777" "Create thread returns 777" "threads"
@@ -385,6 +419,7 @@ else
         else
             # Use thread context
             expect_code_feature "/use \"$TEAM_UUID\" \"$CHANNEL_UUID\" \"$THREAD_UUID\"" "394" "Thread context set" "replies"
+            expect_code "/info" "042" "Info at thread context returns 042"
             
             # Create reply (test for create reply events)
             expect_code_feature "/create \"This is a reply\"" "777" "Create reply returns 777" "replies"

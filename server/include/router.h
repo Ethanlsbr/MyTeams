@@ -23,6 +23,8 @@ void handle_help(server_t *srv, client_t *cli, command_t *cmd);
 void handle_login(server_t *srv, client_t *cli, command_t *cmd);
 void handle_logout(server_t *srv, client_t *cli, command_t *cmd);
 void handle_users(server_t *srv, client_t *cli, command_t *cmd);
+void handle_user(server_t *srv, client_t *cli, command_t *cmd);
+void handle_info(server_t *srv, client_t *cli, command_t *cmd);
 void handle_send(server_t *srv, client_t *cli, command_t *cmd);
 void handle_messages(server_t *srv, client_t *cli, command_t *cmd);
 void handle_teams_create(server_t *srv, client_t *cli, command_t *cmd);

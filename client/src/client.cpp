@@ -181,6 +181,12 @@ namespace myteams {
                 client_print_unsubscribed(args[1].c_str(), args[0].c_str());
             return;
         }
+        if ((code == 69) && (args.size() >= 2)) {
+            if ((_lastCommand != "/send") && (_lastCommand != "/messages"))
+                client_event_private_message_received(args[0].c_str(),
+                    args[1].c_str());
+            return;
+        }
         if ((code == 777) && (args.size() >= 3)) {
             if ((_lastCommand == "/create") && (_lastArgCount == 2) &&
                 _teamCtx.empty()) {
@@ -214,7 +220,12 @@ namespace myteams {
                 _threadCtx.c_str(), _selfUuid.c_str(), args[1].c_str());
             return;
         }
-        if ((code == 1) && (args.size() >= 3)) {
+        if (((code == 1) || (code == 42)) && (args.size() >= 3)) {
+            if (_lastCommand == "/user") {
+                client_print_user(args[0].c_str(), args[1].c_str(),
+                    safe_to_int(args[2], 0));
+                return;
+            }
             if ((_lastCommand == "/users") || ((_lastCommand == "/subscribed")
                 && (_lastArgCount == 1))) {
                 client_print_users(args[0].c_str(), args[1].c_str(),
@@ -224,6 +235,12 @@ namespace myteams {
             if ((_lastCommand == "/subscribed") && (_lastArgCount == 0)) {
                 client_print_teams(args[0].c_str(), args[1].c_str(),
                     args[2].c_str());
+                return;
+            }
+            if ((_lastCommand == "/messages") && (args.size() >= 3)) {
+                client_private_message_print_messages(args[0].c_str(),
+                    static_cast<time_t>(safe_to_int(args[1],
+                    static_cast<int>(time(NULL)))), args[2].c_str());
                 return;
             }
             if (_lastCommand == "/list") {

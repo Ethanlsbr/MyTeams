@@ -7,8 +7,22 @@
 
 #include "router.h"
 #include "teams.h"
+#include "subscription.h"
 #include "protocol_codes.h"
 #include "teams_handlers.h"
+
+static bool ensure_team_subscription(server_t *srv, client_t *cli)
+{
+    team_t *team = get_team_by_id(srv->data->teams, cli->team_ctx);
+
+    if (!team)
+        return (dprintf(cli->socket_fd, "%s Team not found\n",
+            CODE_NOT_FOUND)), false;
+    if (!has_subscription(team, cli->user_id))
+        return (dprintf(cli->socket_fd, "%s Not subscribed\n",
+            CODE_FORBIDDEN)), false;
+    return true;
+}
 
 static thread_t *find_thread_ctx(server_t *srv, client_t *cli)
 {
@@ -56,6 +70,8 @@ static bool create_reply(server_t *srv, client_t *cli, char *body)
 {
     thread_t *thread = find_thread_ctx(srv, cli);
 
+    if (!ensure_team_subscription(srv, cli))
+        return false;
     if (!thread)
         return false;
     return send_reply(cli, thread, body);
@@ -101,6 +117,8 @@ static bool create_thread_in_channel(server_t *srv, client_t *cli,
 {
     channel_t *channel = find_team_channel(srv, cli);
 
+    if (!ensure_team_subscription(srv, cli))
+        return false;
     if (!channel)
         return false;
     return send_thread(cli, channel, title, body);

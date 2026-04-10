@@ -7,6 +7,9 @@
 
 #include "router.h"
 #include "user.h"
+#include "teams.h"
+#include "thread.h"
+#include "subscription.h"
 #include "protocol_codes.h"
 
 static void process_login_response(client_t *cli, user_t *user,
@@ -73,4 +76,109 @@ void handle_users(server_t *srv, client_t *cli, command_t *cmd)
         return;
     }
     list_all_user(srv->data->users, cli->socket_fd);
+}
+
+void handle_user(server_t *srv, client_t *cli, command_t *cmd)
+{
+    user_t *user = NULL;
+
+    if (!cli->logged) {
+        dprintf(cli->socket_fd, "%s Not logged in\n", CODE_FORBIDDEN);
+        return;
+    }
+    if (cmd->arg_count != 1) {
+        dprintf(cli->socket_fd, "%s Parameters error\n", CODE_BAD_PARAMS);
+        return;
+    }
+    user = get_user_by_id(srv->data->users, cmd->args[0]);
+    if (!user) {
+        dprintf(cli->socket_fd, "%s User not found\n", CODE_NOT_FOUND);
+        return;
+    }
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%d\"\n", CODE_SUCCESS,
+        user->id, user->username, user->online ? 1 : 0);
+}
+
+static channel_t *find_channel_by_id(channel_t *channels, const char *id)
+{
+    while (channels) {
+        if (strcasecmp(channels->id, id) == 0)
+            return channels;
+        channels = channels->next;
+    }
+    return NULL;
+}
+
+static bool print_current_user_info(server_t *srv, client_t *cli)
+{
+    user_t *user = get_user_by_id(srv->data->users, cli->user_id);
+
+    if (!user) {
+        dprintf(cli->socket_fd, "%s User not found\n", CODE_NOT_FOUND);
+        return false;
+    }
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%d\"\n", CODE_INFO,
+        user->id, user->username, user->online ? 1 : 0);
+    return true;
+}
+
+static team_t *get_team_info_ctx(server_t *srv, client_t *cli)
+{
+    team_t *team = get_team_by_id(srv->data->teams, cli->team_ctx);
+
+    if (!team) {
+        dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
+        return NULL;
+    }
+    if (!has_subscription(team, cli->user_id)) {
+        dprintf(cli->socket_fd, "%s Not subscribed\n", CODE_FORBIDDEN);
+        return NULL;
+    }
+    return team;
+}
+
+static channel_t *get_channel_info_ctx(client_t *cli, team_t *team)
+{
+    channel_t *channel = find_channel_by_id(team->channels, cli->chan_ctx);
+
+    if (!channel) {
+        dprintf(cli->socket_fd, "%s Channel not found\n", CODE_NOT_FOUND);
+        return NULL;
+    }
+    return channel;
+}
+
+void handle_info(server_t *srv, client_t *cli, command_t *cmd)
+{
+    team_t *team = NULL;
+    channel_t *channel = NULL;
+    thread_t *thread = NULL;
+
+    if (!cli->logged)
+        return (void)dprintf(cli->socket_fd, "%s Not logged in\n",
+            CODE_FORBIDDEN);
+    if (cmd->arg_count != 0)
+        return (void)dprintf(cli->socket_fd, "%s Parameters error\n",
+            CODE_BAD_PARAMS);
+    if (cli->team_ctx[0] == '\0')
+        return (void)print_current_user_info(srv, cli);
+    team = get_team_info_ctx(srv, cli);
+    if (!team)
+        return;
+    if (cli->chan_ctx[0] == '\0')
+        return (void)dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n",
+            CODE_INFO, team->id, team->name, team->desc);
+    channel = get_channel_info_ctx(cli, team);
+    if (!channel)
+        return;
+    if (cli->thread_ctx[0] == '\0')
+        return (void)dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n",
+            CODE_INFO, channel->id, channel->name, channel->desc);
+    thread = get_thread_by_id(channel->threads, cli->thread_ctx);
+    if (!thread)
+        return (void)dprintf(cli->socket_fd, "%s Thread not found\n",
+            CODE_NOT_FOUND);
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%ld\" \"%s\" \"%s\"\n",
+        CODE_INFO, thread->id, thread->author_id, (long)thread->time,
+        thread->title, thread->body);
 }
