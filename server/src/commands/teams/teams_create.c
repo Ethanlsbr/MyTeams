@@ -42,6 +42,21 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
     return new_team;
 }
 
+static bool attach_team_to_list(team_t *teams, const char *name,
+    const char *desc, const char *user_id)
+{
+    team_t *teams_cpy = teams;
+
+    while (teams_cpy != NULL) {
+        if (teams_cpy->next == NULL) {
+            teams_cpy->next = add_teams_node(name, desc, user_id);
+            return teams_cpy->next != NULL;
+        }
+        teams_cpy = teams_cpy->next;
+    }
+    return false;
+}
+
 // Create a new team.
 // Return true if creation is successfull, false otherwise.
 //
@@ -50,9 +65,8 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
 // desc -> Description of the new team
 // user_id -> Id of the user who created the new team
 bool teams_create(team_t **teams, const char *name,
-        const char *desc, const char *user_id)
+    const char *desc, const char *user_id)
 {
-    team_t *teams_cpy;
     team_t *new_team;
 
     if ((!teams) || (!name) || (!desc) || (!user_id))
@@ -66,13 +80,5 @@ bool teams_create(team_t **teams, const char *name,
         *teams = new_team;
         return true;
     }
-    teams_cpy = *teams;
-    while (teams_cpy != NULL) {
-        if (teams_cpy->next == NULL) {
-            teams_cpy->next = add_teams_node(name, desc, user_id);
-            return teams_cpy->next != NULL;
-        }
-        teams_cpy = teams_cpy->next;
-    }
-    return false;
+    return attach_team_to_list(*teams, name, desc, user_id);
 }

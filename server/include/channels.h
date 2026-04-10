@@ -8,7 +8,7 @@
 #ifndef INCLUDED_CHANNELS_H
     #define INCLUDED_CHANNELS_H
 
-#include "server.h"
+    #include "server.h"
 
 bool channels_create(team_t *teams, char *name, char *desc);
 bool destroy_channel(team_t *teams, char *name);

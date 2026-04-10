@@ -13,7 +13,7 @@ bool find_user_subs(sub_t *subs, const char *user_id)
 {
     sub_t *subs_cpy = subs;
 
-    while(subs_cpy != NULL) {
+    while (subs_cpy != NULL) {
         if (strcasecmp(subs_cpy->user_id, user_id) == 0) {
             return true;
         }

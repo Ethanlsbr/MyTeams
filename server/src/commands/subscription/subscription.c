@@ -11,7 +11,7 @@ bool has_subscription(team_t *team, const char *user_id)
 {
     sub_t *subs_cpy;
 
-    if (!team || !user_id)
+    if ((!team) || (!user_id))
         return false;
     subs_cpy = team->subs;
     while (subs_cpy != NULL) {
@@ -51,28 +51,32 @@ sub_t *add_subs_node(const char *user_id)
 //
 // teams -> Specific teams to subs the user
 // user_id -> Id of the user
+static void attach_sub_to_list(sub_t **subs, sub_t *new_subs)
+{
+    sub_t *subs_cpy = *subs;
+
+    while (subs_cpy != NULL) {
+        if (subs_cpy->next == NULL) {
+            subs_cpy->next = new_subs;
+            return;
+        }
+        subs_cpy = subs_cpy->next;
+    }
+}
+
 bool add_subscription(team_t *teams, const char *user_id)
 {
-    sub_t *subs_cpy;
     sub_t *new_subs;
 
-    if ((!teams) || (!user_id) || (!find_subs(teams->subs, user_id))) {
+    if ((!teams) || (!user_id) || (!find_subs(teams->subs, user_id)))
         return false;
-    }
     if (!teams->subs) {
         teams->subs = add_subs_node(user_id);
         return teams->subs != NULL;
     }
-    subs_cpy = teams->subs;
-    while (subs_cpy != NULL) {
-        if (subs_cpy->next == NULL) {
-            new_subs = add_subs_node(user_id);
-            if (!new_subs)
-                return false;
-            subs_cpy->next = new_subs;
-            return true;
-        }
-        subs_cpy = subs_cpy->next;
-    }
-    return false;
+    new_subs = add_subs_node(user_id);
+    if (!new_subs)
+        return false;
+    attach_sub_to_list(&teams->subs, new_subs);
+    return true;
 }

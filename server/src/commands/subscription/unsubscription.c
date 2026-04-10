@@ -7,6 +7,15 @@
 
 #include "server.h"
 
+static void remove_subscription_node(team_t *teams, sub_t *node, sub_t *prev)
+{
+    if (node == teams->subs)
+        teams->subs = node->next;
+    else
+        prev->next = node->next;
+    free(node);
+}
+
 // Unsubscribe a specific user.
 // Returns true if successfull, false otherwise.
 //
@@ -23,11 +32,7 @@ bool unsubscribe_user(team_t *teams, const char *user_id)
     prev = teams->subs;
     while (subs_cpy != NULL) {
         if (strcasecmp(subs_cpy->user_id, user_id) == 0) {
-            if (subs_cpy == teams->subs)
-                teams->subs = subs_cpy->next;
-            else
-                prev->next = subs_cpy->next;
-            free(subs_cpy);
+            remove_subscription_node(teams, subs_cpy, prev);
             return true;
         }
         prev = subs_cpy;

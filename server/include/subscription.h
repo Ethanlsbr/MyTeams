@@ -8,7 +8,7 @@
 #ifndef INCLUDED_SUBSCRIPTION_H
     #define INCLUDED_SUBSCRIPTION_H
 
-#include "server.h"
+    #include "server.h"
 
 bool add_subscription(team_t *teams, const char *id);
 bool has_subscription(team_t *team, const char *user_id);

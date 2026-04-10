@@ -11,6 +11,36 @@
 #include "user.h"
 #include "protocol_codes.h"
 
+static team_t *find_team(server_t *srv, client_t *cli, char *arg)
+{
+    team_t *team = get_team_by_name(srv->data->teams, arg);
+
+    if (!team)
+        team = get_team_by_id(srv->data->teams, arg);
+    if (!team)
+        dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
+    return team;
+}
+
+static bool process_subscribe(server_t *srv, client_t *cli, team_t *team)
+{
+    (void)srv;
+    if (has_subscription(team, cli->user_id)) {
+        dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
+            CODE_SUBSCRIBE, team->id, cli->user_id);
+        return true;
+    }
+    if (!add_subscription(team, cli->user_id)) {
+        dprintf(cli->socket_fd, "%s Subscription failed\n",
+            CODE_SERVER_ERROR);
+        return false;
+    }
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_SUBSCRIBE,
+        team->id, cli->user_id);
+    server_event_user_subscribed(team->id, cli->user_id);
+    return true;
+}
+
 void handle_subscribe(server_t *srv, client_t *cli, command_t *cmd)
 {
     team_t *team;
@@ -23,26 +53,28 @@ void handle_subscribe(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s Parameters error\n", CODE_BAD_PARAMS);
         return;
     }
-    team = get_team_by_name(srv->data->teams, cmd->args[0]);
-    if (!team) {
-        team = get_team_by_id(srv->data->teams, cmd->args[0]);
+    team = find_team(srv, cli, cmd->args[0]);
+    if (team)
+        process_subscribe(srv, cli, team);
+}
+
+static bool process_unsubscribe(server_t *srv, client_t *cli, team_t *team)
+{
+    (void)srv;
+    if (!has_subscription(team, cli->user_id)) {
+        dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_SUBSCRIBE,
+            team->id, cli->user_id);
+        return true;
     }
-    if (!team) {
-        dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
-        return;
+    if (!unsubscribe_user(team, cli->user_id)) {
+        dprintf(cli->socket_fd, "%s Unsubscribe failed\n",
+            CODE_SERVER_ERROR);
+        return false;
     }
-    if (has_subscription(team, cli->user_id)) {
-        dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
-            CODE_SUBSCRIBE, team->id, cli->user_id);
-        return;
-    }
-    if (!add_subscription(team, cli->user_id)) {
-        dprintf(cli->socket_fd, "%s Subscription failed\n", CODE_SERVER_ERROR);
-        return;
-    }
-    dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
-        CODE_SUBSCRIBE, team->id, cli->user_id);
-    server_event_user_subscribed(team->id, cli->user_id);
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_SUBSCRIBE,
+        team->id, cli->user_id);
+    server_event_user_unsubscribed(team->id, cli->user_id);
+    return true;
 }
 
 void handle_unsubscribe(server_t *srv, client_t *cli, command_t *cmd)
@@ -57,26 +89,9 @@ void handle_unsubscribe(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s Parameters error\n", CODE_BAD_PARAMS);
         return;
     }
-    team = get_team_by_name(srv->data->teams, cmd->args[0]);
-    if (!team) {
-        team = get_team_by_id(srv->data->teams, cmd->args[0]);
-    }
-    if (!team) {
-        dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
-        return;
-    }
-    if (!has_subscription(team, cli->user_id)) {
-        dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
-            CODE_SUBSCRIBE, team->id, cli->user_id);
-        return;
-    }
-    if (!unsubscribe_user(team, cli->user_id)) {
-        dprintf(cli->socket_fd, "%s Unsubscribe failed\n", CODE_SERVER_ERROR);
-        return;
-    }
-    dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
-        CODE_SUBSCRIBE, team->id, cli->user_id);
-    server_event_user_unsubscribed(team->id, cli->user_id);
+    team = find_team(srv, cli, cmd->args[0]);
+    if (team)
+        process_unsubscribe(srv, cli, team);
 }
 
 void handle_subscribed(server_t *srv, client_t *cli, command_t *cmd)
