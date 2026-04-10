@@ -15,6 +15,7 @@ int save_db(const char *path, db_t *db)
         return -1;
     save_users(fp, db->users);
     save_teams(fp, db->teams);
+    save_messages(fp, db->dms);
     fclose(fp);
     return 0;
 }
