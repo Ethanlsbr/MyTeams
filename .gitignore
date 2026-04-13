@@ -3,3 +3,4 @@ myteams_*
 *.o
 vgcore*
 /tmp
+*.db
