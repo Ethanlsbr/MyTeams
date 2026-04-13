@@ -2,3 +2,4 @@ myteams_*
 *.a
 *.o
 vgcore*
+/tmp
