@@ -16,7 +16,7 @@ namespace myteams {
         public:
             Client(const std:: string& ip, int port);
             ~Client();
-            
+
             void run();
 
         private:
@@ -32,6 +32,7 @@ namespace myteams {
             std::string _threadCtx;
 
             void setupConnection(const std:: string& ip, int port);
+            void processReceivedData();
             void handleServerResponse(struct pollfd &fd);
             void handleUserInput(struct pollfd &fd);
             void dispatchEvent(const ResponseParser &parser);
