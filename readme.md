@@ -1,4 +1,4 @@
-# myTeams (Epitech) - Documentation Complète
+# myTeams - Documentation
 
 ## Sommaire
 - [Introduction](#introduction)
