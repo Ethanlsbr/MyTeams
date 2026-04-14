@@ -12,7 +12,37 @@
 #include "subscription.h"
 #include "protocol_codes.h"
 
-static void process_login_response(client_t *cli, user_t *user,
+static void broadcast_login_to_clients(server_t *srv, client_t *author,
+    user_t *user)
+{
+    client_t *curr = srv->clients;
+
+    while (curr) {
+        if (curr->logged && (curr != author) &&
+            (strcasecmp(curr->user_id, user->id) != 0)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\"\n", CODE_AUTH_OK,
+                user->id, user->username);
+        }
+        curr = curr->next;
+    }
+}
+
+static void broadcast_logout_to_clients(server_t *srv, client_t *author,
+    user_t *user)
+{
+    client_t *curr = srv->clients;
+
+    while (curr) {
+        if (curr->logged && (curr != author) &&
+            (strcasecmp(curr->user_id, user->id) != 0)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\"\n", CODE_LOGOUT,
+                user->id, user->username);
+        }
+        curr = curr->next;
+    }
+}
+
+static void process_login_response(server_t *srv, client_t *cli, user_t *user,
     bool user_created)
 {
     cli->logged = true;
@@ -20,6 +50,7 @@ static void process_login_response(client_t *cli, user_t *user,
     cli->user_id[UUID_STR_LEN - 1] = '\0';
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_AUTH_OK,
         user->id, user->username);
+    broadcast_login_to_clients(srv, cli, user);
     if (user_created)
         server_event_user_created(user->id, user->username);
     server_event_user_logged_in(user->id);
@@ -44,7 +75,7 @@ void handle_login(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s Login failed\n", CODE_SERVER_ERROR);
         return;
     }
-    process_login_response(cli, user, user_created);
+    process_login_response(srv, cli, user, user_created);
 }
 
 void handle_logout(server_t *srv, client_t *cli, command_t *cmd)
@@ -64,6 +95,7 @@ void handle_logout(server_t *srv, client_t *cli, command_t *cmd)
     cli->logged = false;
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n",
         CODE_LOGOUT, user->id, user->username);
+    broadcast_logout_to_clients(srv, cli, user);
     server_event_user_logged_out(user->id);
     cli->user_id[0] = '\0';
 }

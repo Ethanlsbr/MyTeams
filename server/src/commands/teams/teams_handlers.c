@@ -11,6 +11,76 @@
 #include "protocol_codes.h"
 #include "teams_handlers.h"
 
+static void broadcast_reply_event(server_t *srv, client_t *author,
+    const char *thread_id, const char *body)
+{
+    client_t *curr = srv->clients;
+    team_t *team = get_team_by_id(srv->data->teams, author->team_ctx);
+
+    if (!team)
+        return;
+    while (curr) {
+        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0) &&
+            has_subscription(team, curr->user_id)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\"\n",
+                CODE_CREATED, team->id, thread_id, author->user_id, body);
+        }
+        curr = curr->next;
+    }
+}
+
+static void broadcast_team_created(server_t *srv, client_t *author,
+    const char *team_id, const char *team_name, const char *team_desc)
+{
+    client_t *curr = srv->clients;
+
+    while (curr) {
+        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\"\n",
+                CODE_CREATED, "TEAM", team_id, team_name, team_desc);
+        }
+        curr = curr->next;
+    }
+}
+
+static void broadcast_channel_created(server_t *srv, client_t *author,
+    const char *team_id, const char *channel_id, const char *channel_name)
+{
+    client_t *curr = srv->clients;
+    team_t *team = get_team_by_id(srv->data->teams, team_id);
+
+    if (!team)
+        return;
+    while (curr) {
+        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0) &&
+            has_subscription(team, curr->user_id)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\"\n",
+                CODE_CREATED, "CHANNEL", team_id, channel_id, channel_name);
+        }
+        curr = curr->next;
+    }
+}
+
+static void broadcast_thread_created(server_t *srv, client_t *author,
+    const char *team_id, const char *channel_id, const char *thread_id,
+    const char *thread_title, const char *thread_body)
+{
+    client_t *curr = srv->clients;
+    team_t *team = get_team_by_id(srv->data->teams, team_id);
+
+    if (!team)
+        return;
+    while (curr) {
+        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0) &&
+            has_subscription(team, curr->user_id)) {
+            dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"\n",
+                CODE_CREATED, "THREAD", team_id, channel_id, thread_id, 
+                thread_title, thread_body);
+        }
+        curr = curr->next;
+    }
+}
+
 static bool ensure_team_subscription(server_t *srv, client_t *cli)
 {
     team_t *team = get_team_by_id(srv->data->teams, cli->team_ctx);
@@ -47,7 +117,8 @@ static thread_t *find_thread_ctx(server_t *srv, client_t *cli)
     return thread;
 }
 
-static bool send_reply(client_t *cli, thread_t *thread, char *body)
+static bool send_reply(server_t *srv, client_t *cli, thread_t *thread,
+    char *body)
 {
     comment_t *comment;
 
@@ -63,6 +134,7 @@ static bool send_reply(client_t *cli, thread_t *thread, char *body)
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_CREATED,
         comment->id, comment->content);
     server_event_reply_created(thread->id, cli->user_id, body);
+    broadcast_reply_event(srv, cli, thread->id, body);
     return true;
 }
 
@@ -74,7 +146,7 @@ static bool create_reply(server_t *srv, client_t *cli, char *body)
         return false;
     if (!thread)
         return false;
-    return send_reply(cli, thread, body);
+    return send_reply(srv, cli, thread, body);
 }
 
 static channel_t *find_team_channel(server_t *srv, client_t *cli)
@@ -93,10 +165,11 @@ static channel_t *find_team_channel(server_t *srv, client_t *cli)
     return channel;
 }
 
-static bool send_thread(client_t *cli, channel_t *channel,
+static bool send_thread(server_t *srv, client_t *cli, channel_t *channel,
     char *title, char *body)
 {
     thread_t *thread;
+    team_t *team = get_team_by_id(srv->data->teams, cli->team_ctx);
 
     if (!threads_create(&channel->threads, title, body, cli->user_id))
         return (dprintf(cli->socket_fd, "%s Thread creation failed\n",
@@ -109,6 +182,9 @@ static bool send_thread(client_t *cli, channel_t *channel,
         thread->id, thread->title, thread->body);
     server_event_thread_created(channel->id, thread->id, cli->user_id,
         title, body);
+    if (team)
+        broadcast_thread_created(srv, cli, team->id, channel->id, 
+            thread->id, thread->title, thread->body);
     return true;
 }
 
@@ -121,7 +197,7 @@ static bool create_thread_in_channel(server_t *srv, client_t *cli,
         return false;
     if (!channel)
         return false;
-    return send_thread(cli, channel, title, body);
+    return send_thread(srv, cli, channel, title, body);
 }
 
 static bool create_channel_in_team(server_t *srv, client_t *cli,
@@ -144,6 +220,7 @@ static bool create_channel_in_team(server_t *srv, client_t *cli,
             CODE_SERVER_ERROR)), false;
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n", CODE_CREATED,
         channel->id, channel->name, channel->desc);
+    broadcast_channel_created(srv, cli, team->id, channel->id, channel->name);
     return true;
 }
 
@@ -162,6 +239,7 @@ static bool create_team_root(server_t *srv, client_t *cli,
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n", CODE_CREATED,
         team->id, team->name, team->desc);
     server_event_team_created(team->id, team->name, cli->user_id);
+    broadcast_team_created(srv, cli, team->id, team->name, team->desc);
     return true;
 }
 
@@ -179,10 +257,9 @@ static bool create_based_on_context(server_t *srv, client_t *cli,
     if ((cli->team_ctx[0] != '\0') && (cli->chan_ctx[0] != '\0'))
         return create_thread_in_channel(srv, cli, cmd->args[0], cmd->args[1]);
     if (cli->team_ctx[0] != '\0')
-        create_channel_in_team(srv, cli, cmd->args[0], cmd->args[1]);
+        return create_channel_in_team(srv, cli, cmd->args[0], cmd->args[1]);
     else
-        create_team_root(srv, cli, cmd->args[0], cmd->args[1]);
-    return true;
+        return create_team_root(srv, cli, cmd->args[0], cmd->args[1]);
 }
 
 void handle_teams_create(server_t *srv, client_t *cli, command_t *cmd)

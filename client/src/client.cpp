@@ -49,6 +49,15 @@ static int safe_to_int(const std::string &value, int fallback)
     }
 }
 
+static time_t safe_to_time(const std::string &value, time_t fallback)
+{
+    try {
+        return static_cast<time_t>(std::stoll(value));
+    } catch (...) {
+        return fallback;
+    }
+}
+
 static bool looks_numeric(const std::string &value)
 {
     if (value.empty())
@@ -123,7 +132,8 @@ namespace myteams {
         const std::vector<std::string> &args = parser.getArgs();
 
         if ((code == 7) && (args.size() >= 2)) {
-            _selfUuid = args[0];
+            if (_lastCommand == "/login")
+                _selfUuid = args[0];
             client_event_logged_in(args[0].c_str(), args[1].c_str());
             return;
         }
@@ -188,6 +198,33 @@ namespace myteams {
             return;
         }
         if ((code == 777) && (args.size() >= 3)) {
+            // Broadcast: team creation from another client
+            if ((args[0] == "TEAM") && (args.size() >= 4)) {
+                client_event_team_created(args[1].c_str(), args[2].c_str(),
+                    args[3].c_str());
+                return;
+            }
+            // Broadcast: channel creation from another client
+            if ((args[0] == "CHANNEL") && (args.size() >= 4)) {
+                client_event_channel_created(args[2].c_str(), args[3].c_str(),
+                    "");
+                return;
+            }
+            // Broadcast: thread creation from another client
+            if ((args[0] == "THREAD") && (args.size() >= 6)) {
+                client_event_thread_created(args[3].c_str(), "author_unknown",
+                    time(NULL), args[4].c_str(), args[5].c_str());
+                return;
+            }
+            // Broadcast: passive reply (old format with 4 args starting with UUID)
+            if ((_lastCommand != "/create") && (args.size() >= 4) &&
+                (args[0] != "TEAM") && (args[0] != "CHANNEL") && 
+                (args[0] != "THREAD")) {
+                client_event_thread_reply_received(args[0].c_str(),
+                    args[1].c_str(), args[2].c_str(), args[3].c_str());
+                return;
+            }
+            // Own actions
             if ((_lastCommand == "/create") && (_lastArgCount == 2) &&
                 _teamCtx.empty()) {
                 client_print_team_created(args[0].c_str(), args[1].c_str(),
@@ -239,22 +276,19 @@ namespace myteams {
             }
             if ((_lastCommand == "/messages") && (args.size() >= 3)) {
                 client_private_message_print_messages(args[0].c_str(),
-                    static_cast<time_t>(safe_to_int(args[1],
-                    static_cast<int>(time(NULL)))), args[2].c_str());
+                    safe_to_time(args[1], time(NULL)), args[2].c_str());
                 return;
             }
             if (_lastCommand == "/list") {
                 if (args.size() >= 5) {
                     client_channel_print_threads(args[0].c_str(),
-                        args[1].c_str(), static_cast<time_t>(safe_to_int(
-                        args[2], static_cast<int>(time(NULL)))),
+                        args[1].c_str(), safe_to_time(args[2], time(NULL)),
                         args[3].c_str(), args[4].c_str());
                     return;
                 }
                 if (args.size() >= 4) {
                     client_thread_print_replies(args[0].c_str(),
-                        args[1].c_str(), static_cast<time_t>(safe_to_int(
-                        args[2], static_cast<int>(time(NULL)))),
+                        args[1].c_str(), safe_to_time(args[2], time(NULL)),
                         args[3].c_str());
                     return;
                 }
@@ -269,8 +303,7 @@ namespace myteams {
             if (_lastCommand == "/info") {
                 if (args.size() >= 5) {
                     client_print_thread(args[0].c_str(), args[1].c_str(),
-                        static_cast<time_t>(safe_to_int(args[2],
-                        static_cast<int>(time(NULL)))), args[3].c_str(),
+                        safe_to_time(args[2], time(NULL)), args[3].c_str(),
                         args[4].c_str());
                     return;
                 }
