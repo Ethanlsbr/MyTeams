@@ -17,7 +17,7 @@
 #include <unistd.h>
 
 extern "C" {
-#include "logging_client.h"
+#include "../../libs/myteams/logging_client.h"
 }
 
 namespace {

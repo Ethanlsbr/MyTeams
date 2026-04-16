@@ -11,7 +11,7 @@ BUILD_DIR   = build
 CC          = gcc
 RM          = rm -rf
 
-CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../myteams
+CFLAGS      = -std=gnu17 -Wall -Wextra -Werror -Iinclude -I ../libs/myteams
 
 SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/*.c) \
@@ -27,7 +27,7 @@ SRCS        = $(wildcard src/*.c) \
               $(wildcard src/commands/channels/*.c)
 OBJS        = $(SRCS:%.c=$(BUILD_DIR)/%.o)
 
-LDFLAGS     = -L../myteams -lmyteams -luuid
+LDFLAGS     = -L../libs/myteams -lmyteams -luuid
 
 # COLORS
 CYBER_OK        = \033[38;5;199m☠\033[0m

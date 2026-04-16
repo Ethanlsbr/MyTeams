@@ -34,7 +34,7 @@ if [ ! -x "$SERVER_BIN" ]; then
 fi
 
 # Required by your project before launching binaries.
-export LD_LIBRARY_PATH="$ROOT_DIR/myteams"
+export LD_LIBRARY_PATH="$ROOT_DIR/libs/myteams"
 
 restore_db() {
     if [ -f "$DB_BACKUP" ]; then

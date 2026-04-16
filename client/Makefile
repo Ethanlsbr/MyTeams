@@ -11,12 +11,12 @@ BUILD_DIR   = build
 CXX         = g++
 RM          = rm -rf
 
-CXXFLAGS    = -std=c++20 -Wall -Wextra -Werror -Iinclude -I ../myteams
+CXXFLAGS    = -std=c++20 -Wall -Wextra -Werror -Iinclude -I ../libs/myteams
 
 SRCS        = $(wildcard src/*.cpp)
 OBJS        = $(SRCS:%.cpp=$(BUILD_DIR)/%.o)
 
-LDFLAGS     = -L../myteams -Wl,--no-as-needed -lmyteams -luuid -Wl,--as-needed
+LDFLAGS     = -L../libs/myteams -Wl,--no-as-needed -lmyteams -luuid -Wl,--as-needed
 
 # COLORS
 CYBER_OK        = \033[38;5;199m☠\033[0m

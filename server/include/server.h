@@ -21,7 +21,7 @@
 #include <unistd.h>
 #include <uuid/uuid.h>
 #include "protocol_codes.h"
-#include "../../myteams/logging_server.h"
+#include "../../libs/myteams/logging_server.h"
 #include "teams_db.h"
 #include "user.h"
 #include "parser.h"
