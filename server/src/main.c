@@ -14,10 +14,18 @@ static bool *get_running_ptr(void)
     return &running;
 }
 
+static int *get_exit_code_ptr(void)
+{
+    static int exit_code = 0;
+
+    return &exit_code;
+}
+
 static void handle_sigint(int sig)
 {
     (void)sig;
     *get_running_ptr() = false;
+    *get_exit_code_ptr() = 130;
 }
 
 static int print_usage(const char *bin)
@@ -32,6 +40,7 @@ static int start_srv(int port)
 {
     server_t srv = {0};
     bool *running = get_running_ptr();
+    int exit_code = 0;
 
     if (server_init(&srv, port) != 0)
         return 84;
@@ -39,8 +48,9 @@ static int start_srv(int port)
         if (server_run(&srv) != 0)
             break;
     }
+    exit_code = *get_exit_code_ptr();
     server_destroy(&srv);
-    return 0;
+    return exit_code;
 }
 
 int main(int ac, char **av)

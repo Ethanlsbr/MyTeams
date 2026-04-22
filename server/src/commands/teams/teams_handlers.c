@@ -238,7 +238,7 @@ static bool create_team_root(server_t *srv, client_t *cli,
             CODE_SERVER_ERROR)), false;
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n", CODE_CREATED,
         team->id, team->name, team->desc);
-    server_event_team_created(team->id, team->name, cli->user_id);
+
     broadcast_team_created(srv, cli, team->id, team->name, team->desc);
     return true;
 }
