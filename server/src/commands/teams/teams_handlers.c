@@ -228,6 +228,7 @@ static bool create_team_root(server_t *srv, client_t *cli,
     char *name, char *desc)
 {
     team_t *team;
+    channel_t *default_channel;
 
     if (!teams_create(&srv->data->teams, name, desc, cli->user_id))
         return (dprintf(cli->socket_fd, "%s Team creation failed\n",
@@ -238,6 +239,11 @@ static bool create_team_root(server_t *srv, client_t *cli,
             CODE_SERVER_ERROR)), false;
     dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n", CODE_CREATED,
         team->id, team->name, team->desc);
+    default_channel = team->channels;
+    if (default_channel)
+        dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\"\n",
+            CODE_CREATED, "CHANNEL", team->id, default_channel->id,
+            default_channel->name);
 
     broadcast_team_created(srv, cli, team->id, team->name, team->desc);
     return true;
