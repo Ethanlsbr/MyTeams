@@ -52,8 +52,7 @@ static void broadcast_channel_created(server_t *srv, client_t *author,
     if (!team)
         return;
     while (curr) {
-        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0) &&
-            has_subscription(team, curr->user_id)) {
+        if (curr->logged && has_subscription(team, curr->user_id)) {
             dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\"\n",
                 CODE_CREATED, "CHANNEL", team_id, channel_id, channel_name);
         }
@@ -71,8 +70,7 @@ static void broadcast_thread_created(server_t *srv, client_t *author,
     if (!team)
         return;
     while (curr) {
-        if (curr->logged && (strcasecmp(curr->user_id, author->user_id) != 0) &&
-            has_subscription(team, curr->user_id)) {
+        if (curr->logged && has_subscription(team, curr->user_id)) {
             dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"\n",
                 CODE_CREATED, "THREAD", team_id, channel_id, thread_id, 
                 thread_title, thread_body);
