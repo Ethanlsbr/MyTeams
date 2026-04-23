@@ -14,7 +14,7 @@ static bool validate_use_args(client_t *cli, command_t *cmd)
     if (cmd->arg_count > 3)
         return false;
     if (cmd->arg_count == 0)
-        return false;
+        return true;
     if (cli->team_ctx[0] == '\0')
         return (cmd->arg_count == 1);
     if (cli->chan_ctx[0] == '\0')
@@ -67,7 +67,11 @@ void handle_use(server_t *srv, client_t *cli, command_t *cmd)
     if (!validate_use_args(cli, cmd))
         return (void)dprintf(cli->socket_fd, "%s Parameters error\n",
             CODE_BAD_PARAMS);
-    if (cli->team_ctx[0] == '\0') {
+    if (cmd->arg_count == 0) {
+        cli->team_ctx[0] = '\0';
+        cli->chan_ctx[0] = '\0';
+        cli->thread_ctx[0] = '\0';
+    } else if (cli->team_ctx[0] == '\0') {
         team = find_team_ctx(srv, cli, cmd->args[0]);
         if (!team)
             return;
@@ -105,5 +109,6 @@ void handle_use(server_t *srv, client_t *cli, command_t *cmd)
         strncpy(cli->thread_ctx, thread->id, UUID_STR_LEN - 1);
         cli->thread_ctx[UUID_STR_LEN - 1] = '\0';
     }
-    dprintf(cli->socket_fd, "%s \"%s\"\n", CODE_USE, cli->team_ctx);
+    dprintf(cli->socket_fd, "%s \"%s\" \"%s\" \"%s\"\n", CODE_USE,
+        cli->team_ctx, cli->chan_ctx, cli->thread_ctx);
 }

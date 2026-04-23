@@ -170,19 +170,11 @@ class EventDispatcher {
 
         bool handleUseEvent(int code, const std::vector<std::string> &args)
         {
-            if ((code != 394) || (_lastCommand != "/use"))
+            if (code != 394)
                 return false;
-            if (_lastArgCount == 1) {
-                _teamCtx = args.empty() ? "" : args[0];
-                _chanCtx.clear();
-                _threadCtx.clear();
-            }
-            if ((_lastArgCount >= 2) && (_lastArgs.size() >= 2)) {
-                _chanCtx = _lastArgs[1];
-                _threadCtx.clear();
-            }
-            if ((_lastArgCount >= 3) && (_lastArgs.size() >= 3))
-                _threadCtx = _lastArgs[2];
+            _teamCtx = args.size() > 0 ? args[0] : "";
+            _chanCtx = args.size() > 1 ? args[1] : "";
+            _threadCtx = args.size() > 2 ? args[2] : "";
             return true;
         }
 
