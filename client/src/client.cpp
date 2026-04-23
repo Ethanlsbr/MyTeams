@@ -196,7 +196,7 @@ class EventDispatcher {
                     client_print_unsubscribed(args[1].c_str(), args[0].c_str());
                 return true;
             }
-            if ((code == 69) && (args.size() >= 2) && (_lastCommand != "/send"))
+            if ((code == 69) && (args.size() >= 2))
                 return client_event_private_message_received(args[0].c_str(),
                     args[1].c_str()), true;
             return false;

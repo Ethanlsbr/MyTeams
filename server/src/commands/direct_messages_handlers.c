@@ -77,13 +77,10 @@ void handle_send(server_t *srv, client_t *cli, command_t *cmd)
         cmd->args[1]))
         return (void)dprintf(cli->socket_fd, "%s Message send failed\n",
             CODE_SERVER_ERROR);
-    dprintf(cli->socket_fd, "%s \"%s\" \"%s\"\n", CODE_PRIVATE_MSG,
-        receiver->id, cmd->args[1]);
     server_event_private_message_sended(cli->user_id, receiver->id,
         cmd->args[1]);
-    if (strcasecmp(cli->user_id, receiver->id) != 0)
-        notify_receiver_if_online(srv, receiver->id, cli->user_id,
-            cmd->args[1]);
+    notify_receiver_if_online(srv, receiver->id, cli->user_id,
+        cmd->args[1]);
 }
 
 void handle_messages(server_t *srv, client_t *cli, command_t *cmd)

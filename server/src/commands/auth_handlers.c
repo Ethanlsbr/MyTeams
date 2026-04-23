@@ -18,8 +18,7 @@ static void broadcast_login_to_clients(server_t *srv, client_t *author,
     client_t *curr = srv->clients;
 
     while (curr) {
-        if (curr->logged && (curr != author) &&
-            (strcasecmp(curr->user_id, user->id) != 0)) {
+        if (curr->logged && (curr != author)) {
             dprintf(curr->socket_fd, "%s \"%s\" \"%s\"\n", CODE_AUTH_OK,
                 user->id, user->username);
         }
@@ -33,8 +32,7 @@ static void broadcast_logout_to_clients(server_t *srv, client_t *author,
     client_t *curr = srv->clients;
 
     while (curr) {
-        if (curr->logged && (curr != author) &&
-            (strcasecmp(curr->user_id, user->id) != 0)) {
+        if (curr->logged && (curr != author)) {
             dprintf(curr->socket_fd, "%s \"%s\" \"%s\"\n", CODE_LOGOUT,
                 user->id, user->username);
         }
