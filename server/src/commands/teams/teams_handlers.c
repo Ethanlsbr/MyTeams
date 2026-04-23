@@ -49,6 +49,7 @@ static void broadcast_channel_created(server_t *srv, client_t *author,
     client_t *curr = srv->clients;
     team_t *team = get_team_by_id(srv->data->teams, team_id);
 
+    (void)author;
     if (!team)
         return;
     while (curr) {
@@ -67,12 +68,13 @@ static void broadcast_thread_created(server_t *srv, client_t *author,
     client_t *curr = srv->clients;
     team_t *team = get_team_by_id(srv->data->teams, team_id);
 
+    (void)author;
     if (!team)
         return;
     while (curr) {
         if (curr->logged && has_subscription(team, curr->user_id)) {
             dprintf(curr->socket_fd, "%s \"%s\" \"%s\" \"%s\" \"%s\" \"%s\" \"%s\"\n",
-                CODE_CREATED, "THREAD", team_id, channel_id, thread_id, 
+                CODE_CREATED, "THREAD", team_id, channel_id, thread_id,
                 thread_title, thread_body);
         }
         curr = curr->next;

@@ -37,9 +37,9 @@ team_t *add_teams_node(const char *name, const char *desc, const char *user_id)
     new_team->subs = NULL;
     new_team->channels = NULL;
     add_subscription(new_team, user_id);
-    server_event_team_created(new_team->id, new_team->name, user_id);
-    channels_create(new_team, "General", "Default Channel");
+    new_team->channels = NULL;
     new_team->next = NULL;
+    server_event_team_created(new_team->id, new_team->name, user_id);
     return new_team;
 }
 
