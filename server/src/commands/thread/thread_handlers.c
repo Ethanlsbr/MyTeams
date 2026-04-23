@@ -10,19 +10,26 @@
 #include "thread.h"
 #include "protocol_codes.h"
 
-static channel_t *get_team_first_channel(server_t *srv, client_t *cli)
+static channel_t *get_selected_channel(server_t *srv, client_t *cli)
 {
     team_t *team = get_team_by_id(srv->data->teams, cli->team_ctx);
+    channel_t *channel;
 
     if (!team) {
         dprintf(cli->socket_fd, "%s Team not found\n", CODE_NOT_FOUND);
         return NULL;
     }
-    if (!team->channels) {
-        dprintf(cli->socket_fd, "%s No channels\n", CODE_NOT_FOUND);
-        return NULL;
+    if (cli->chan_ctx[0] == '\0')
+        return team->channels;
+    channel = team->channels;
+    while (channel) {
+        if ((strcasecmp(channel->id, cli->chan_ctx) == 0) ||
+            (strcasecmp(channel->name, cli->chan_ctx) == 0))
+            return channel;
+        channel = channel->next;
     }
-    return team->channels;
+    dprintf(cli->socket_fd, "%s Channel not found\n", CODE_NOT_FOUND);
+    return NULL;
 }
 
 void handle_threads(server_t *srv, client_t *cli, command_t *cmd)
@@ -38,8 +45,12 @@ void handle_threads(server_t *srv, client_t *cli, command_t *cmd)
         dprintf(cli->socket_fd, "%s No team selected\n", CODE_FORBIDDEN);
         return;
     }
-    channel = get_team_first_channel(srv, cli);
+    channel = get_selected_channel(srv, cli);
     if (!channel)
         return;
+    if (!channel->threads) {
+        dprintf(cli->socket_fd, "%s No channels\n", CODE_NOT_FOUND);
+        return;
+    }
     list_all_threads(channel->threads, cli->socket_fd);
 }

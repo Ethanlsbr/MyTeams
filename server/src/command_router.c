@@ -18,7 +18,6 @@ static const handler_map_t HANDLERS[] = {
     {CMD_SEND, &handle_send},
     {CMD_MESSAGES, &handle_messages},
     {CMD_CREATE, &handle_teams_create},
-    {CMD_LIST, &handle_teams_list},
     {CMD_USE, &handle_use},
     {CMD_SUBSCRIBE, &handle_subscribe},
     {CMD_UNSUBSCRIBE, &handle_unsubscribe},
@@ -30,6 +29,24 @@ static const handler_map_t HANDLERS[] = {
     {NULL, NULL}
 };
 
+static void handle_list_by_context(server_t *srv, client_t *cli,
+    command_t *cmd)
+{
+    if (cli->team_ctx[0] == '\0') {
+        handle_teams_list(srv, cli, cmd);
+        return;
+    }
+    if (cli->chan_ctx[0] == '\0') {
+        handle_channels_list(srv, cli, cmd);
+        return;
+    }
+    if (cli->thread_ctx[0] == '\0') {
+        handle_threads(srv, cli, cmd);
+        return;
+    }
+    handle_comments(srv, cli, cmd);
+}
+
 static void unknown_cmd(client_t *cli)
 {
     char *err = "Unknown command\n";
@@ -39,6 +56,10 @@ static void unknown_cmd(client_t *cli)
 
 void route_command(server_t *srv, client_t *cli, command_t *cmd)
 {
+    if (strcmp(cmd->name, CMD_LIST) == 0) {
+        handle_list_by_context(srv, cli, cmd);
+        return;
+    }
     for (int i = 0; HANDLERS[i].name; i++) {
         if (strcmp(cmd->name, HANDLERS[i].name) == 0) {
             HANDLERS[i].func(srv, cli, cmd);
