@@ -1,6 +1,37 @@
+# Binaries
 myteams_*
 *.a
 *.o
 vgcore*
+tests/unit_tests
+
+# Build output
+build/
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+
+# Runtime data
 /tmp
 *.db
+
+# Node
+node_modules/
+
+# Environment & logs
+.env
+.env.*
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Epitech subject (not redistributable)
+Doc/*.pdf
+
+# Local audit notes
+AVIS.md
