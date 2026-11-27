@@ -65,6 +65,7 @@ int main(int ac, char **av)
     if ((av[1][0] == '-') && (av[1][1] == 'h'))
         return print_usage(av[0]);
     signal(SIGINT, handle_sigint);
+    signal(SIGTERM, handle_sigint);
     port = atoi(av[1]);
     if ((port <= 0) || (port > 65535))
         return 84;
