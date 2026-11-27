@@ -2,7 +2,7 @@
 set -u
 
 PORT="${1:-9090}"
-ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 SERVER_BIN="$ROOT_DIR/myteams_server"
 TMP_DIR="$ROOT_DIR/tmp"
 DB_FILE="$ROOT_DIR/myteams.db"
