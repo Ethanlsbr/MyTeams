@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** G-NWP-400-LYN-4-1-myteams-2
 ** File description:
-** subscrition_info.c
+** subscription_info.c
 */
 
 #include "server.h"
